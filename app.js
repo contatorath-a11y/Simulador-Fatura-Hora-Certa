@@ -621,7 +621,7 @@ const roPonta = new ResizeObserver(() => desenharPonta()); roPonta.observe($("fi
 const roArb = new ResizeObserver(() => desenharArb()); roArb.observe($("figArbBox"));
 
 /* ---------------- abas ---------------- */
-const ABAS = ["economia", "horacerta", "baterias", "pagamento", "calculo"];
+const ABAS = ["economia", "horacerta", "baterias", "pagamento", "calculo", "manual"];
 const abaVisivel = (a) => !$("t-" + a).classList.contains("esconde");
 function abrirAba(id, foco) {
   if (!ABAS.includes(id) || !abaVisivel(id)) id = "economia";
@@ -635,6 +635,8 @@ document.querySelector("[role=tablist]").addEventListener("keydown", (ev) => {
   if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { let j = i; do { j = (j + (ev.key === "ArrowRight" ? 1 : ABAS.length - 1)) % ABAS.length; } while (!abaVisivel(ABAS[j])); history.replaceState(null, "", "#" + ABAS[j]); abrirAba(ABAS[j], true); }
 });
 window.addEventListener("hashchange", () => abrirAba(location.hash.slice(1)));
+// manual: o índice rola até a seção sem mexer no endereço (o # da página escolhe a aba)
+for (const b of document.querySelectorAll("[data-man]")) b.addEventListener("click", () => { const alvo = $(b.dataset.man); if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" }); });
 
 /* ---------------- leitura da fatura ---------------- */
 let sample = null, podeImagem = false, lido = null;
@@ -870,7 +872,7 @@ $("btnApres").addEventListener("click", () => {
   const on = document.body.classList.toggle("apres");
   $("btnApres").setAttribute("aria-pressed", on); $("btnApres").textContent = on ? "Sair da apresentação" : "Modo apresentação";
   $("apresCab").textContent = $("cliente").value ? `Proposta para ${$("cliente").value}` + ($("consultor").value ? ` · ${$("consultor").value}` : "") : "Sua conta de luz com energia solar";
-  if (on && $("t-calculo").getAttribute("aria-selected") === "true") abrirAba("economia");
+  if (on && ["calculo", "manual"].some((x) => $("t-" + x).getAttribute("aria-selected") === "true")) abrirAba("economia");
   window.scrollTo({ top: 0, behavior: "smooth" });
   requestAnimationFrame(() => { desenharSimult(); desenharPay(); });
 });

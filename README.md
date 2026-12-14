@@ -14,6 +14,7 @@ Com o botão **Tarifa Hora Certa** desligado, a ferramenta funciona exatamente c
 - o **enquadramento** do cliente (etapas de abril de 2028, 2029 e 2031; novos participantes do SCEE sem opção de tarifa plana);
 - baterias descarregando primeiro na ponta, payback e relatório em PDF com a seção da Hora Certa;
 - **bateria sem geração própria** (aba Baterias WEG): carrega com energia da rede no fora de ponta e descarrega na ponta e depois no intermediário, um ciclo por dia útil (21 por mês), com ganho por mês, payback, economia e retorno em 10 anos. Vale na Tarifa Hora Certa e no Grupo A verde.
+- **aba Manual**, ao lado de "Como calculamos": o manual de uso do simulador para o time comercial, com índice por seção. Some no modo apresentação e não entra no relatório em PDF.
 
 ## Como abrir
 

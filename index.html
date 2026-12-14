@@ -67,7 +67,7 @@ body.apres .versao{display:none}
         <h1>Simulador de economia solar</h1>
         <p id="subtitulo">Conta de luz com e sem energia solar, com Fio B, ICMS e ECR, baterias WEG e financiamento. Santa Catarina e Paraná.</p>
         <p class="hc-faixa esconde" id="hcFaixa">Dimensionando com a Tarifa Hora Certa</p>
-        <p class="versao" id="versao">versão 14/12/2026 10:00 · Tarifa Hora Certa</p>
+        <p class="versao" id="versao">versão 14/12/2026 13:30 · Tarifa Hora Certa</p>
         <p class="apres-cab" id="apresCab"></p>
       </div>
     </div>
@@ -438,6 +438,7 @@ svg text{font-family:Outfit,system-ui,sans-serif;font-size:13.5px;fill:var(--mut
     <button role="tab" id="t-baterias" aria-selected="false" aria-controls="p-baterias">Baterias WEG</button>
     <button role="tab" id="t-pagamento" aria-selected="false" aria-controls="p-pagamento">Pagamento e retorno</button>
     <button role="tab" id="t-calculo" aria-selected="false" aria-controls="p-calculo" class="tecnico">Como calculamos</button>
+    <button role="tab" id="t-manual" aria-selected="false" aria-controls="p-manual" class="tecnico">Manual</button>
   </div>
 
   <div class="aba" role="tabpanel" id="p-economia" aria-labelledby="t-economia">
@@ -629,6 +630,511 @@ svg text{font-family:Outfit,system-ui,sans-serif;font-size:13.5px;fill:var(--mut
     </div>
     <p class="dica">Resultado é uma simulação. Não é fatura e não tem vínculo com as distribuidoras ou com a ANEEL. Fontes: Lei 14.300/2022; Lei 15.269/2025; REN ANEEL 1.000/2021 e 1.176/2026; NT 192/2026-STR; LC 214/2025; legislação de ICMS de SC e PR.</p>
   </div>
+
+  <div class="aba esconde tecnico" role="tabpanel" id="p-manual" aria-labelledby="t-manual">
+    <div class="painel manual">
+      <div class="man-topo">
+        <h3>Manual do simulador</h3>
+        <p class="mut">Guia de uso para o time comercial Solturi · versão de 14/12/2026. Esta aba não aparece no modo apresentação.</p>
+      </div>
+      <nav class="man-indice" aria-label="Seções do manual">
+      <button type="button" data-man="man-para-que-serve-o-simulador">Para que serve o simulador</button>
+      <button type="button" data-man="man-como-abrir-e-o-que-tem-na-tela">Como abrir e o que tem na tela</button>
+      <button type="button" data-man="man-passo-a-passo-de-um-atendimento">Passo a passo de um atendimento</button>
+      <button type="button" data-man="man-tarifa-hora-certa-como-preencher-o-perfil-por-posto">Tarifa Hora Certa: como preencher o perfil por posto</button>
+      <button type="button" data-man="man-como-ler-os-resultados-aba-por-aba">Como ler os resultados, aba por aba</button>
+      <button type="button" data-man="man-baterias-com-solar-e-sem-geração-própria">Baterias: com solar e sem geração própria</button>
+      <button type="button" data-man="man-pagamento-retorno-e-relatório-em-pdf">Pagamento, retorno e relatório em PDF</button>
+      <button type="button" data-man="man-dúvidas-frequentes">Dúvidas frequentes</button>
+      <button type="button" data-man="man-glossário">Glossário</button>
+      <button type="button" data-man="man-cuidados-e-limites-da-simulação">Cuidados e limites da simulação</button>
+      </nav>
+<h2 id="man-para-que-serve-o-simulador">Para que serve o simulador</h2>
+<p>O simulador mostra ao cliente quanto a conta de luz cai com energia solar, já com as regras que valem a partir de 2027: Fio B, ICMS, CBS + IBS, ECR e a Tarifa Hora Certa. Ele atende Santa Catarina e Paraná: Celesc, Copel, Cocel, Energisa Sul-Sudeste e as 23 cooperativas e permissionárias da lista de distribuidoras.</p>
+<p>Use o simulador em quatro momentos:</p>
+<ul>
+<li><strong>Primeira conversa:</strong> com a fatura do cliente, para mostrar a economia e a conta com e sem solar.</li>
+<li><strong>Dimensionamento:</strong> para saber quanto o sistema precisa gerar, principalmente na Tarifa Hora Certa.</li>
+<li><strong>Proposta:</strong> para mostrar o retorno do investimento e o financiamento, e gerar o relatório em PDF.</li>
+<li><strong>Baterias:</strong> para mostrar o ganho de baterias junto com o solar, ou de baterias sozinhas (sem geração própria).</li>
+</ul>
+<p>O simulador é uma ferramenta de venda. Ele não substitui a fatura nem o projeto: os valores são estimativas com as tarifas oficiais da ANEEL de 2026.</p>
+<h2 id="man-como-abrir-e-o-que-tem-na-tela">Como abrir e o que tem na tela</h2>
+<p>O simulador abre no navegador, no computador ou no celular, sem instalar nada: <a href="https://contatorath-a11y.github.io/Simulador-Fatura-Hora-Certa/" target="_blank" rel="noopener">contatorath-a11y.github.io/Simulador-Fatura-Hora-Certa</a>. Confira a versão no topo da página, logo abaixo do título (por exemplo, “versão 14/12/2026 10:00”). Se aparecer uma versão antiga, recarregue com Ctrl+F5.</p>
+<p>A tela tem três partes:</p>
+<ul>
+<li><strong>Topo:</strong> os botões de comando.</li>
+<li><strong>Coluna da esquerda:</strong> os dados do cliente e da conta, de cima para baixo: Fatura do cliente, Cliente, Ligação, Consumo e geração, Situação e conta, Premissas ajustáveis.</li>
+<li><strong>Coluna da direita:</strong> os resultados, em abas: Economia, Hora Certa, Baterias WEG, Pagamento e retorno, Como calculamos e Manual.</li>
+</ul>
+<p>No celular, os dados vêm primeiro e os resultados depois; uma barra fixa no rodapé mostra o percentual de economia.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Botão do topo</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tarifa Hora Certa</td>
+<td>Liga e desliga o cálculo com a tarifa horária (ponta, intermediário e fora de ponta). Ligado, fica laranja e aparece a aba Hora Certa.</td>
+</tr>
+<tr class="even">
+<td>Novo atendimento</td>
+<td>Limpa os dados do cliente e volta aos valores padrão. Mantém o nome do consultor e a escolha da Tarifa Hora Certa.</td>
+</tr>
+<tr class="odd">
+<td>Gerar relatório em PDF</td>
+<td>Baixa o relatório para enviar ao cliente.</td>
+</tr>
+<tr class="even">
+<td>Modo apresentação</td>
+<td>Esconde os campos de entrada e as abas Como calculamos e Manual, para mostrar a tela ao cliente. Clique de novo para voltar.</td>
+</tr>
+<tr class="odd">
+<td>Modo noite / Modo dia</td>
+<td>Troca as cores da tela.</td>
+</tr>
+</tbody>
+</table></div>
+<p>O simulador guarda o último atendimento no navegador. Ao abrir de novo, os dados continuam lá; para um cliente novo, use <strong>Novo atendimento</strong>.</p>
+<h2 id="man-passo-a-passo-de-um-atendimento">Passo a passo de um atendimento</h2>
+<p>Siga a ordem da coluna da esquerda, de cima para baixo.</p>
+<ol type="1">
+<li><strong>Comece limpo.</strong> Clique em Novo atendimento.</li>
+<li><strong>Leia a fatura.</strong> Arraste o PDF da distribuidora (ou uma foto da conta) para o quadro “Fatura do cliente”. Confira a tabela “Dados lidos” e clique em <strong>Aplicar na simulação</strong>. Se algo estiver errado, clique em Descartar e preencha à mão.</li>
+<li><strong>Confira o cliente.</strong> Nome, endereço, unidade consumidora e o seu nome como consultor.</li>
+<li><strong>Confira a ligação.</strong>
+<ul>
+<li>Distribuidora: a da fatura. A dica abaixo do campo mostra a resolução da ANEEL usada.</li>
+<li>Classe: residencial, comercial, industrial ou rural.</li>
+<li>Tensão: baixa tensão (Grupo B) para quase todos; média tensão (Grupo A) só para quem tem transformador próprio.</li>
+<li>Tipo de ligação: monofásica, bifásica ou trifásica. Ela define o mínimo da conta (30, 50 ou 100 kWh).</li>
+</ul></li>
+<li><strong>Informe consumo e geração.</strong> Consumo médio da fatura (média de 12 meses) e a geração média do sistema que você vai ofertar.</li>
+<li><strong>Informe o perfil de consumo.</strong> Sem a Tarifa Hora Certa: quanto do consumo é de dia e quanto é de noite. Com a Tarifa Hora Certa: a parte do consumo na ponta, no intermediário e no fora de ponta (veja a próxima seção).</li>
+<li><strong>Escolha a situação.</strong> Sistema novo (liga em 2027), GD II (já tem sistema ligado depois de 07/01/2023) ou GD I (ligado até 07/01/2023). Escolha também o ano da conta, a bandeira do mês e o valor da iluminação pública da fatura.</li>
+<li><strong>Decida sobre a Tarifa Hora Certa.</strong> Ligue o botão para todo sistema novo que será ligado a partir de abril de 2027 e para clientes que já serão enquadrados (veja a seção da Tarifa Hora Certa).</li>
+<li><strong>Leia o resultado.</strong> Aba Economia. Com a Tarifa Hora Certa ligada, veja também a aba Hora Certa e use o botão “Usar … kWh/mês” para ajustar a geração.</li>
+<li><strong>Monte o retorno.</strong> Aba Pagamento e retorno: valor do kit e condição de pagamento.</li>
+<li><strong>Avalie baterias,</strong> se o cliente tiver muito consumo à noite ou na ponta (aba Baterias WEG).</li>
+<li><strong>Apresente e envie.</strong> Clique em Modo apresentação para mostrar a tela ao cliente e em Gerar relatório em PDF para enviar a proposta.</li>
+</ol>
+<p>Os campos de “Premissas ajustáveis” (fator do ECR, CBS + IBS, PIS/Cofins de 2026) já vêm preenchidos com os valores oficiais. Só mude se o gestor orientar.</p>
+<h2 id="man-tarifa-hora-certa-como-preencher-o-perfil-por-posto">Tarifa Hora Certa: como preencher o perfil por posto</h2>
+<p>Com o botão <strong>Tarifa Hora Certa</strong> ligado, o bloco “Perfil de consumo por posto horário” substitui o perfil dia/noite. O consultor informa como o consumo do mês se divide entre os três postos e quanto do fora de ponta acontece com o sol gerando.</p>
+<p>Os postos valem só nos dias úteis. Sábados, domingos e feriados nacionais são todos fora de ponta, por isso a ponta costuma ser uma fatia pequena do mês. O próprio bloco mostra o horário da distribuidora escolhida.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Distribuidora</th>
+<th>Ponta</th>
+<th>Intermediário</th>
+<th>Fora de ponta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Celesc</td>
+<td>18h30 às 21h30</td>
+<td>17h30 às 18h30 e 21h30 às 22h30</td>
+<td>demais horas</td>
+</tr>
+<tr class="even">
+<td>Copel</td>
+<td>18h às 21h</td>
+<td>17h às 18h e 21h às 22h</td>
+<td>demais horas</td>
+</tr>
+<tr class="odd">
+<td>Demais (cooperativas, Cocel, Energisa)</td>
+<td>suposto igual ao da Celesc (SC) ou da Copel (PR)</td>
+<td>idem</td>
+<td>idem</td>
+</tr>
+</tbody>
+</table></div>
+<div class="man-postos" role="img" aria-label="Na Celesc, nos dias úteis, a ponta vai das 18h30 às 21h30 e o intermediário das 17h30 às 18h30 e das 21h30 às 22h30; sábados, domingos e feriados são fora de ponta o dia todo">
+  <p class="man-postos-tit">Na Celesc, a ponta são 3 horas do fim da tarde nos dias úteis</p>
+  <div class="man-linha"><span class="man-rot">Dias úteis</span><div class="man-barra"><i class="fp" style="width:72.92%">Fora de ponta</i><i class="in" style="width:4.17%"></i><i class="pt" style="width:12.5%">Ponta</i><i class="in" style="width:4.17%"></i><i class="fp" style="width:6.25%"></i></div></div>
+  <div class="man-linha"><span class="man-rot">Sábados, domingos e feriados</span><div class="man-barra"><i class="fp" style="width:100%">Fora de ponta o dia todo</i></div></div>
+  <div class="man-linha"><span class="man-rot"></span><div class="man-horas"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div></div>
+  <p class="man-leg"><span><i class="fp"></i>Fora de ponta: o mais barato</span><span><i class="in"></i>Intermediário: 17h30 às 18h30 e 21h30 às 22h30</span><span><i class="pt"></i>Ponta: 18h30 às 21h30, o mais caro</span></p>
+  <p class="dica">Na Copel, os mesmos postos começam meia hora antes (ponta das 18h às 21h).</p>
+</div>
+<p>Nos dias úteis, ponta e intermediário somam 5 horas. O resto do dia, os sábados, os domingos e os feriados são fora de ponta.</p>
+<p><strong>Como preencher, em três passos:</strong></p>
+<ol type="1">
+<li>Clique no perfil típico mais parecido com o cliente. Ele preenche os três postos e o simultâneo.</li>
+<li>Ajuste a <strong>ponta</strong> e o <strong>intermediário</strong> com as respostas do cliente. O fora de ponta completa os 100% sozinho.</li>
+<li>Ajuste <strong>“Do consumo fora de ponta, quanto acontece com o sol gerando”</strong>. É a parte do consumo que o sistema abastece na hora, sem passar pelo medidor.</li>
+</ol>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Perfil típico (botão)</th>
+<th>Ponta</th>
+<th>Intermediário</th>
+<th>Fora de ponta</th>
+<th>Simultâneo no fora de ponta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Casa, fora de dia</td>
+<td>18%</td>
+<td>9%</td>
+<td>73%</td>
+<td>30%</td>
+</tr>
+<tr class="even">
+<td>Casa, em casa de dia</td>
+<td>14%</td>
+<td>7%</td>
+<td>79%</td>
+<td>50%</td>
+</tr>
+<tr class="odd">
+<td>Comércio diurno</td>
+<td>4%</td>
+<td>4%</td>
+<td>92%</td>
+<td>75%</td>
+</tr>
+<tr class="even">
+<td>Indústria, 2 turnos</td>
+<td>8%</td>
+<td>8%</td>
+<td>84%</td>
+<td>55%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Os perfis são pontos de partida, não medições. <strong>Perguntas que ajudam a acertar o perfil:</strong></p>
+<ul>
+<li>Quem fica em casa durante o dia? Em que horário a família chega?</li>
+<li>O chuveiro elétrico é usado entre 18h e 21h? Tem aquecedor, forno elétrico ou ar-condicionado ligado à noite?</li>
+<li>Tem carro elétrico? Em que horário carrega?</li>
+<li>No comércio: qual o horário de funcionamento? Abre sábado? Tem câmara fria ou ar-condicionado ligado à noite?</li>
+</ul>
+<p>Quando a distribuidora instalar o medidor de quatro postos, a fatura informativa mostra o consumo real de cada posto. A partir daí, use os números da fatura.</p>
+<p><strong>Outras regras do bloco:</strong></p>
+<ul>
+<li>Se a soma dos postos não der 100%, aparece um aviso e o cálculo usa as proporções informadas.</li>
+<li>Na unidade beneficiária (recebe créditos de outro endereço), o simultâneo fica em 0%: todo o consumo passa pelo medidor.</li>
+<li>No Grupo A verde, a Tarifa Hora Certa não se aplica, porque a conta já é horária. O simulador avisa e calcula pelo Grupo A.</li>
+<li>Com a Tarifa Hora Certa ligada, a conta <strong>sem solar</strong> também é calculada na Tarifa Hora Certa, com o mesmo perfil. A conta convencional aparece só para comparação, na aba Hora Certa.</li>
+</ul>
+<h2 id="man-como-ler-os-resultados-aba-por-aba">Como ler os resultados, aba por aba</h2>
+<p>A aba <strong>Economia</strong> responde à pergunta do cliente: quanto eu pago hoje, quanto vou pagar com solar e quanto economizo por mês. As outras abas explicam e aprofundam esse número.</p>
+<p><strong>Aba Economia</strong></p>
+<ul>
+<li><strong>Percentual grande:</strong> economia na conta do mês, no ano escolhido. Ao lado, a conta sem solar, a conta com solar e a economia por mês e por ano.</li>
+<li><strong>Barras:</strong> do que é feita a conta com solar (mínimo, Fio B, ICMS, tributos federais, ECR, iluminação pública).</li>
+<li><strong>Cartões Fio B, ICMS e ECR:</strong> quanto cada cobrança pesa e por quê. O cartão do ECR traz o selo “prévia”, porque o fator de 52,4% ainda é estimativa da ANEEL.</li>
+<li><strong>Bandeira vermelha:</strong> quanto cada bandeira acrescentaria na conta sem e com solar.</li>
+<li><strong>Para onde vai a energia do mês:</strong> quanto é usado na hora do sol, quanto é compensado com créditos e quanto paga tarifa cheia.</li>
+<li><strong>Como fica a conta com solar:</strong> a fatura simulada, linha por linha. Os números pequenos em laranja remetem aos pontos ainda a confirmar, listados logo abaixo.</li>
+<li><strong>Gráfico do consumo simultâneo:</strong> mostra como a economia sobe quando o cliente usa mais energia na hora do sol.</li>
+</ul>
+<p><strong>Aba Hora Certa</strong> (aparece com o botão ligado)</p>
+<ul>
+<li><strong>Enquadramento:</strong> se e quando o cliente entra na Tarifa Hora Certa e se pode escolher a tarifa plana.</li>
+<li><strong>As quatro contas:</strong> sem solar e com solar, na Hora Certa e na convencional. A conta “sem solar na Hora Certa” é a base da economia.</li>
+<li><strong>Dimensionamento:</strong> a geração que leva a conta ao mínimo na Hora Certa e na convencional, em kWh e kWp. Ajuste a produtividade do telhado (kWh por kWp ao mês) e clique em “Usar … kWh/mês” para levar o valor à simulação.</li>
+<li><strong>Quanto vale cada kWh em cada posto:</strong> tarifa cheia, custo do kWh compensado e valor de 1 kWh injetado. Mostra por que a ponta pesa mais.</li>
+<li><strong>Conta conforme o consumo na ponta:</strong> compara a conta com solar na Hora Certa e na convencional quando a ponta aumenta.</li>
+<li><strong>O que muda no dimensionamento:</strong> lista dos impactos, com os números do cliente.</li>
+</ul>
+<p><strong>Aba Como calculamos</strong> (some no modo apresentação)</p>
+<ul>
+<li>As regras usadas, as tarifas da distribuidora escolhida (convencional e Hora Certa) e o número de sistemas de geração distribuída da região.</li>
+</ul>
+<p><strong>Aba Manual</strong> (some no modo apresentação)</p>
+<ul>
+<li>Este manual, para consultar durante o atendimento.</li>
+</ul>
+<p><strong>Exemplo para ler junto com a tela.</strong> Casa da Celesc, residencial trifásica, 800 kWh por mês, sistema novo gerando 800 kWh, conta de 2027, 15% do consumo na ponta e 8% no intermediário, 40% do fora de ponta com o sol gerando:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Conta do mês (2027)</th>
+<th>Convencional</th>
+<th>Tarifa Hora Certa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sem solar</td>
+<td>R$ 835,57</td>
+<td>R$ 851,38</td>
+</tr>
+<tr class="even">
+<td>Com solar, gerando 800 kWh</td>
+<td>R$ 287,54</td>
+<td>R$ 334,67</td>
+</tr>
+<tr class="odd">
+<td>Economia</td>
+<td>65,6%</td>
+<td>60,7%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Na Hora Certa, o simulador recomenda 886 kWh por mês para levar a conta ao mínimo, contra 768 kWh na convencional. Com 886 kWh, a conta com solar cai para R$ 295,21 (65,3% de economia).</p>
+<h2 id="man-baterias-com-solar-e-sem-geração-própria">Baterias: com solar e sem geração própria</h2>
+<p>A aba <strong>Baterias WEG</strong> simula baterias de dois jeitos, escolhidos em “Como a bateria carrega”. Os dois mostram o ganho por mês e a quantidade sugerida, que é a menor quantidade que alcança 95% do ganho possível.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th></th>
+<th>Com a geração solar</th>
+<th>Sem geração própria</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Carrega com</td>
+<td>a energia solar que sobraria para a rede durante o dia</td>
+<td>energia da rede no fora de ponta (de madrugada)</td>
+</tr>
+<tr class="even">
+<td>Descarrega</td>
+<td>à noite; na Tarifa Hora Certa, primeiro na ponta</td>
+<td>na ponta e depois no intermediário, nos dias úteis</td>
+</tr>
+<tr class="odd">
+<td>De onde vem o ganho</td>
+<td>a energia guardada não paga Fio B, ICMS, tributos nem ECR</td>
+<td>o kWh da ponta custa mais que o do fora de ponta</td>
+</tr>
+<tr class="even">
+<td>Onde funciona</td>
+<td>em qualquer tarifa</td>
+<td>só na Tarifa Hora Certa e no Grupo A verde</td>
+</tr>
+<tr class="odd">
+<td>Retorno</td>
+<td>entra no payback da aba Pagamento e retorno, se marcado</td>
+<td>payback e retorno em 10 anos na própria aba</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Campos da aba</strong></p>
+<ul>
+<li><strong>Modelo:</strong> WEG SBW 200 CB057 (5,59 kWh utilizáveis), SBW 200 CB115 (11,06 kWh) ou BESS 125 kW / 241 kWh (para indústria e Grupo A).</li>
+<li><strong>Energia utilizável e eficiência:</strong> vêm da ficha do fabricante; a eficiência padrão é 90% (ida e volta).</li>
+<li><strong>Quantidade:</strong> botões − e +, ou “Usar sugestão”.</li>
+<li><strong>Incluir no relatório:</strong> leva a bateria para o PDF (e, no modo com solar, para o payback).</li>
+<li><strong>Só no modo sem geração própria:</strong> valor do sistema de baterias (baterias, inversor híbrido e instalação) e perda de capacidade ao ano (padrão 2%).</li>
+</ul>
+<p>Na tarifa convencional o kWh custa o mesmo a qualquer hora. Por isso, no modo sem geração própria, o simulador avisa que não há ganho e oferece o botão “Ligar a Tarifa Hora Certa”.</p>
+<p><strong>Exemplos</strong> (contas de 2027; casa da Celesc da seção anterior, na Tarifa Hora Certa):</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Situação</th>
+<th>Conta sem bateria</th>
+<th>Conta com bateria</th>
+<th>Ganho por mês</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Com solar (800 kWh) + 1 bateria CB115</td>
+<td>R$ 334,67</td>
+<td>R$ 161,92</td>
+<td>R$ 172,75</td>
+</tr>
+<tr class="even">
+<td>Com solar (800 kWh) + 2 baterias CB115</td>
+<td>R$ 334,67</td>
+<td>R$ 117,99</td>
+<td>R$ 216,68</td>
+</tr>
+<tr class="odd">
+<td>Sem geração própria + 1 bateria CB115</td>
+<td>R$ 851,38</td>
+<td>R$ 749,38</td>
+<td>R$ 102,00</td>
+</tr>
+<tr class="even">
+<td>Sem geração própria, mesma casa na Certrel</td>
+<td>R$ 1.288,01</td>
+<td>R$ 972,77</td>
+<td>R$ 315,24</td>
+</tr>
+<tr class="odd">
+<td>Indústria Celesc no Grupo A verde (1.800 kWh de ponta), sem geração + 1 BESS</td>
+<td>R$ 24.811,48</td>
+<td>R$ 22.030,49</td>
+<td>R$ 2.780,99</td>
+</tr>
+</tbody>
+</table></div>
+<p>Na bateria sem geração própria, o retorno depende muito da distribuidora: quanto mais cara a ponta em relação ao fora de ponta, mais rápido ela se paga. Para a casa da Celesc, com R$ 25.000 de investimento (valor de exemplo), o payback simulado é de 155 meses; na Certrel, com R$ 35.000, é de 87 meses. Use sempre o valor real da proposta.</p>
+<h2 id="man-pagamento-retorno-e-relatório-em-pdf">Pagamento, retorno e relatório em PDF</h2>
+<p>A aba <strong>Pagamento e retorno</strong> mostra em quantos meses o sistema se paga, à vista e financiado, e a economia em 25 anos.</p>
+<p><strong>Campos</strong></p>
+<ul>
+<li><strong>Valor do kit fotovoltaico:</strong> o valor total da proposta. Se o kit tiver baterias, elas entram aqui.</li>
+<li><strong>Condição de pagamento:</strong> à vista, entrada + financiado ou 100% financiado.</li>
+<li><strong>Financiamento:</strong> valor da entrada, número de parcelas, valor da parcela da proposta e carência. Sem o valor da parcela, marque “calcular pela taxa” e informe a taxa ao mês (CET).</li>
+</ul>
+<p><strong>Resultados</strong></p>
+<ul>
+<li><strong>Payback à vista e financiado:</strong> em meses e em anos. O financiado inclui os juros.</li>
+<li><strong>Parcela:</strong> valor, taxa ao mês e total pago. Com o valor da parcela informado, o simulador descobre a taxa da proposta.</li>
+<li><strong>No bolso:</strong> no mês da primeira parcela, a soma “conta com solar + parcela” comparada com a conta sem solar. Mostra se a economia já paga a parcela.</li>
+<li><strong>Gráfico:</strong> economia acumulada contra o investimento (ou o total pago com juros).</li>
+</ul>
+<p>O retorno considera um sistema novo ligado em janeiro de 2027, reajuste anual projetado das tarifas, perda de 0,5% ao ano na geração dos painéis e Fio B de 100% a partir de 2029. Não inclui manutenção nem troca de inversor.</p>
+<p><strong>Relatório em PDF</strong></p>
+<p>Clique em <strong>Gerar relatório em PDF</strong> no topo. O arquivo traz:</p>
+<ul>
+<li>os dados do cliente e da ligação;</li>
+<li>o percentual de economia e as contas sem e com solar;</li>
+<li>a fatura simulada linha por linha;</li>
+<li>a seção Tarifa Hora Certa, quando o botão está ligado;</li>
+<li>o investimento e o retorno, quando o valor do kit foi informado;</li>
+<li>as baterias, quando “Incluir no relatório” está marcado;</li>
+<li>as premissas da simulação.</li>
+</ul>
+<p>Antes de enviar, confira o nome do cliente e do consultor: eles saem no relatório.</p>
+<h2 id="man-dúvidas-frequentes">Dúvidas frequentes</h2>
+<p><strong>O que é o ECR que aparece na conta com solar?</strong><br />
+É o Encargo Complementar de Recursos, criado pela Lei 15.269/2025 e regulado pela REN ANEEL 1.176/2026. A partir de 2027, quem compensa energia na GD II e na GD III devolve parte do benefício que recebe. O simulador usa o fator prévio de 52,4% da ANEEL sobre o benefício de cada kWh compensado. O ECR é somado à fatura: os créditos não abatem esse valor.</p>
+<p><strong>Cliente GD I paga ECR?</strong><br />
+Na Celesc e na Copel, não. Pela regra da ANEEL, a GD I só paga ECR em distribuidoras com mercado abaixo de 700 GWh por ano, caso de cooperativas. O simulador ainda não cobra ECR da GD I nessas distribuidoras: avise o cliente e confirme com o gestor.</p>
+<p><strong>Por que a economia cai quando ligo a Tarifa Hora Certa?</strong><br />
+Por dois motivos. O crédito gerado de dia vale menos quando usado na ponta (na Celesc, cada kWh da ponta consome 1,72 kWh de crédito). E o kWh compensado na ponta paga mais Fio B, ICMS e ECR. A solução é dimensionar com a geração recomendada na aba Hora Certa e mudar hábitos de consumo.</p>
+<p><strong>Cliente com pouco consumo na ponta perde com a Hora Certa?</strong> Normalmente não. Com pouca ponta, a conta na Hora Certa pode ficar mais barata. Exemplo: loja da Copel com 3.000 kWh e 4% na ponta paga R$ 2.914,70 sem solar na Hora Certa, contra R$ 3.178,19 na convencional.</p>
+<p><strong>Cliente pequeno (300 kWh) entra na Tarifa Hora Certa?</strong><br />
+Sem solar, só a partir de 500 kWh por mês (etapa de abril de 2031). Com um sistema novo ligado a partir do marco (a ANEEL indica 05/04/2027), entra qualquer que seja o consumo, sem opção de tarifa plana.</p>
+<p><strong>Posso mostrar a conta sem solar na convencional e a conta com solar na Hora Certa?</strong> Não. Com o botão ligado, as duas contas são calculadas na Hora Certa, para comparar a mesma forma de cobrança. A conta convencional fica na aba Hora Certa, só como referência.</p>
+<p><strong>O que significam “Mínimo aplicado” e “Geração insuficiente”?</strong> Mínimo aplicado: a conta chegou ao custo de disponibilidade (30, 50 ou 100 kWh) e gerar mais não reduz a conta, só acumula créditos. Geração insuficiente: parte do consumo ainda paga tarifa cheia; aumente a geração ou reveja o perfil.</p>
+<p><strong>A fatura não foi lida. E agora?</strong><br />
+Preencha os campos à mão. Prefira o PDF da distribuidora a uma foto. Confira sempre a tabela “Dados lidos” antes de aplicar.</p>
+<p><strong>Quando ofereço bateria?</strong><br />
+Com solar: quando sobra muita energia de dia e o cliente consome muito à noite ou na ponta. Sem geração própria: só na Tarifa Hora Certa ou no Grupo A verde, e quando a ponta é cara e o consumo na ponta é alto. Na convencional, a bateria sem geração não dá ganho.</p>
+<h2 id="man-glossário">Glossário</h2>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Termo</th>
+<th>O que significa, em palavras simples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TE</td>
+<td>Tarifa de Energia: o preço da energia em si.</td>
+</tr>
+<tr class="even">
+<td>TUSD</td>
+<td>Tarifa de Uso do Sistema de Distribuição: o preço de usar os fios da distribuidora.</td>
+</tr>
+<tr class="odd">
+<td>Fio B</td>
+<td>Parte da TUSD que paga a rede da distribuidora. Quem tem GD II paga uma parte dele sobre a energia compensada: 60% em 2026, 75% em 2027 e 90% em 2028.</td>
+</tr>
+<tr class="even">
+<td>ECR</td>
+<td>Encargo Complementar de Recursos. A partir de 2027, devolve parte do benefício de quem compensa energia (GD II e GD III). Fator prévio de 52,4%.</td>
+</tr>
+<tr class="odd">
+<td>SCEE</td>
+<td>Sistema de Compensação de Energia Elétrica: a regra que transforma a energia injetada na rede em créditos.</td>
+</tr>
+<tr class="even">
+<td>Crédito</td>
+<td>Energia que o sistema injetou na rede e que abate o consumo depois. Vale por 60 meses.</td>
+</tr>
+<tr class="odd">
+<td>Energia compensada</td>
+<td>Consumo da rede pago com créditos. Não paga a tarifa cheia, mas paga Fio B, ICMS, tributos e ECR.</td>
+</tr>
+<tr class="even">
+<td>Consumo simultâneo</td>
+<td>Energia usada na hora em que o sol está gerando. Não passa pelo medidor e não paga nada.</td>
+</tr>
+<tr class="odd">
+<td>GD I, GD II, GD III</td>
+<td>Grupos de quem tem geração própria. GD I: ligou até 07/01/2023, tem regra antiga até 2045. GD II: ligou depois, paga Fio B crescente e ECR. GD III: casos específicos de geração maior ou compartilhada.</td>
+</tr>
+<tr class="even">
+<td>Custo de disponibilidade</td>
+<td>O mínimo da conta: 30 kWh (monofásica), 50 kWh (bifásica) ou 100 kWh (trifásica).</td>
+</tr>
+<tr class="odd">
+<td>Tarifa Hora Certa</td>
+<td>Nome da ANEEL para a tarifa horária da baixa tensão (modalidade Branca): o kWh custa diferente na ponta, no intermediário e no fora de ponta.</td>
+</tr>
+<tr class="even">
+<td>Ponta</td>
+<td>As 3 horas mais caras dos dias úteis (na Celesc, 18h30 às 21h30).</td>
+</tr>
+<tr class="odd">
+<td>Intermediário</td>
+<td>A hora antes e a hora depois da ponta.</td>
+</tr>
+<tr class="even">
+<td>Fora de ponta</td>
+<td>Todas as outras horas, mais sábados, domingos e feriados. É o posto mais barato.</td>
+</tr>
+<tr class="odd">
+<td>Tarifa plana</td>
+<td>Opção de continuar com tarifa sem horário por um tempo, com valor um pouco maior que a convencional.</td>
+</tr>
+<tr class="even">
+<td>Enquadramento</td>
+<td>Quando o cliente passa a ser cobrado na Tarifa Hora Certa, conforme o consumo e a data.</td>
+</tr>
+<tr class="odd">
+<td>CBS + IBS</td>
+<td>Tributos da reforma tributária que substituem PIS/Cofins a partir de 2027. O simulador usa 10,5%.</td>
+</tr>
+<tr class="even">
+<td>Bandeira tarifária</td>
+<td>Acréscimo por kWh nos meses de energia cara (amarela, vermelha 1 e vermelha 2). Só a energia que paga tarifa cheia paga bandeira.</td>
+</tr>
+<tr class="odd">
+<td>Payback</td>
+<td>Tempo para a economia acumulada pagar o investimento.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="man-cuidados-e-limites-da-simulação">Cuidados e limites da simulação</h2>
+<p>O resultado é uma estimativa: não é fatura e não tem vínculo com as distribuidoras nem com a ANEEL. Diga isso ao cliente e deixe claro o que ainda pode mudar.</p>
+<ul>
+<li><strong>Tarifa Hora Certa:</strong> a resolução definitiva ainda não foi publicada no Diário Oficial. As datas e regras vêm dos comunicados da ANEEL de 11/12/2026 e das Notas Técnicas 14/2026 e 18/2026. Horários e valores dos postos podem mudar quando cada distribuidora propuser os seus (Ciclo 2).</li>
+<li><strong>Perfil por posto:</strong> é estimativa do consultor até o cliente ter o medidor de quatro postos. Refaça a simulação com a fatura informativa.</li>
+<li><strong>Horários dos postos:</strong> conferidos só para Celesc e Copel. Nas demais distribuidoras, o simulador supõe o mesmo horário da Celesc (SC) ou da Copel (PR).</li>
+<li><strong>ECR:</strong> o fator de 52,4% é prévia da ANEEL; o valor final pode mudar. O simulador não cobra ECR da GD I, o que vale para Celesc e Copel, mas não para cooperativas com mercado abaixo de 700 GWh por ano.</li>
+<li><strong>Premissas da Hora Certa:</strong> custo de disponibilidade cobrado na tarifa fora de ponta; créditos usados primeiro no fora de ponta, depois no intermediário e na ponta; toda a injeção no fora de ponta. A tela marca esses pontos como “a confirmar”.</li>
+<li><strong>Tarifa plana temporária:</strong> não é simulada.</li>
+<li><strong>Grupo A verde:</strong> é um modelo simplificado.</li>
+<li><strong>Retorno e baterias:</strong> sem manutenção nem troca de equipamentos; reajuste das tarifas projetado.</li>
+<li><strong>Tarifas:</strong> oficiais da ANEEL de 2026 (tarifas de aplicação e componentes tarifárias). Depois do reajuste anual de cada distribuidora, os valores mudam.</li>
+</ul>
+<p><strong>Fontes</strong></p>
+<ul>
+<li><a href="https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica" target="_blank" rel="noopener">Dados abertos da ANEEL: tarifas de aplicação das distribuidoras</a></li>
+<li><a href="https://dadosabertos.aneel.gov.br/dataset/componentes-tarifarias" target="_blank" rel="noopener">Dados abertos da ANEEL: componentes tarifárias</a></li>
+<li><a href="https://canalsolar.com.br/aneel-ecr-reduzir-beneficios-geracao-distribuida/" target="_blank" rel="noopener">Canal Solar: ANEEL publica regras do ECR (REN 1.176/2026)</a></li>
+<li>Dossiê Tarifa Hora Certa (ANEEL, CP 046/2025), enviado pela Solturi</li>
+</ul>
+
+      <p class="man-cred">Desenvolvido por <b>Lallau Rath Neto</b>, Coordenador de Engenharia.</p>
+    </div>
+  </div>
 </section>
 
 </div>
@@ -642,12 +1148,47 @@ body.apres .entradas,body.apres .tecnico{display:none!important}
 body.apres .grade{grid-template-columns:minmax(0,1fr)}
 body.apres .apres-cab{display:block}body.apres #subtitulo{display:none}
 </style>
+<style>
+.manual{font-size:15px;line-height:1.55;color:var(--ink)}
+.manual .man-topo{display:grid;gap:4px;margin-bottom:12px}
+.manual .man-topo h3{font-size:21px}
+.manual .man-topo p{margin:0;font-size:14px}
+.man-indice{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 6px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.man-indice button{text-align:left;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:13.5px;font-weight:500;color:var(--azul2);cursor:pointer}
+.man-indice button:hover{border-color:var(--azul2)}
+.manual h2{font-size:21px;color:var(--azul2);margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--lar);scroll-margin-top:16px}
+.manual p{margin:0 0 10px}
+.manual ul,.manual ol{margin:0 0 12px;padding-left:22px}
+.manual li{margin:4px 0}
+.manual li::marker{color:var(--lar2)}
+.manual ol>li::marker{color:var(--azul2);font-weight:600}
+.manual .scroll{margin:6px 0 16px}
+.manual table{font-size:14px}
+.manual th{background:var(--azul);color:#fff;font-size:13.5px;vertical-align:bottom}
+.manual td:first-child{font-weight:600}
+.manual a{color:var(--azul2)}
+.man-postos{margin:8px 0 16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.man-postos-tit{font-weight:600;margin:0 0 12px!important}
+.man-linha{display:grid;grid-template-columns:minmax(90px,150px) 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.man-rot{font-size:13.5px;font-weight:600}
+.man-barra{display:flex;height:34px;border-radius:8px;overflow:hidden}
+.man-barra i{display:flex;align-items:center;padding:0 8px;font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
+.man-barra i.fp,.man-leg i.fp{background:var(--azul);color:#fff}
+.man-barra i.in,.man-leg i.in{background:var(--c-hora)}
+.man-barra i.pt,.man-leg i.pt{background:var(--lar);color:#10223d}
+.man-horas{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.man-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:10px 0 0!important}
+.man-leg span{display:inline-flex;align-items:center;gap:6px}
+.man-leg i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.man-cred{margin-top:24px!important;padding-top:12px;border-top:2px solid var(--lar);font-size:14px;color:var(--mut)}
+@media(max-width:600px){.man-linha{grid-template-columns:1fr}.man-barra i{font-size:11.5px;padding:0 4px}}
+</style>
 <div class="barra-fixa" id="barraFixa" aria-hidden="true"><span>Economia <b id="bfPct">0%</b></span><span id="bfConta"></span></div>
 
-<script src="motor.js?v=202612141000"></script>
-<script src="simulador.js?v=202612141000"></script>
-<script src="leitor.js?v=202612141000"></script>
-<script src="relatorio.js?v=202612141000"></script>
-<script src="app.js?v=202612141000"></script>
+<script src="motor.js?v=202612141330"></script>
+<script src="simulador.js?v=202612141330"></script>
+<script src="leitor.js?v=202612141330"></script>
+<script src="relatorio.js?v=202612141330"></script>
+<script src="app.js?v=202612141330"></script>
 </body>
 </html>
