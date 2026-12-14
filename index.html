@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Versão com Tarifa Branca (Hora Certa)</title>
-<meta name="claude:search" content="Simulador de economia com energia solar para consultores comerciais de Santa Catarina e Paraná. O usuário lê a fatura de energia do cliente ou digita consumo, geração, perfil diurno e noturno e consumo simultâneo, e vê a conta com e sem solar, o percentual de economia, Fio B, ICMS e ECR, a simulação com baterias WEG, payback, financiamento e um relatório em PDF. Visual em azul e laranja, como uma proposta comercial. Botão Tarifa Hora Certa: dimensiona o sistema com a tarifa horária da ANEEL (ponta, intermediário e fora de ponta), com créditos convertidos entre postos, consumo por posto e simultaneidade no fora de ponta.">
+<meta name="claude:search" content="Simulador de economia com energia solar para consultores comerciais de Santa Catarina e Paraná. O usuário lê a fatura de energia do cliente ou digita consumo, geração, perfil diurno e noturno e consumo simultâneo, e vê a conta com e sem solar, o percentual de economia, Fio B, ICMS e ECR, a simulação com baterias WEG, payback, financiamento e um relatório em PDF. Visual em azul e laranja, como uma proposta comercial. Bateria sem geração própria: carrega fora de ponta e descarrega na ponta, com payback. Botão Tarifa Hora Certa: dimensiona o sistema com a tarifa horária da ANEEL (ponta, intermediário e fora de ponta), com créditos convertidos entre postos, consumo por posto e simultaneidade no fora de ponta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -67,7 +67,7 @@ body.apres .versao{display:none}
         <h1>Simulador de economia solar</h1>
         <p id="subtitulo">Conta de luz com e sem energia solar, com Fio B, ICMS e ECR, baterias WEG e financiamento. Santa Catarina e Paraná.</p>
         <p class="hc-faixa esconde" id="hcFaixa">Dimensionando com a Tarifa Hora Certa</p>
-        <p class="versao" id="versao">versão 13/12/2026 21:55 · Tarifa Hora Certa</p>
+        <p class="versao" id="versao">versão 14/12/2026 10:00 · Tarifa Hora Certa</p>
         <p class="apres-cab" id="apresCab"></p>
       </div>
     </div>
@@ -399,7 +399,8 @@ sup.ac{color:var(--lar2);font-weight:700;font-size:11.5px;margin-left:3px}
 .impactos{color:var(--ink);font-size:15px;padding-left:22px}.impactos li{margin:8px 0}.impactos li::marker{color:var(--lar2);font-weight:700}
 .fg.lar{background:var(--lar);border-color:var(--lar);color:#fff}.fg.lar .k,.fg.lar .d{color:#ffe6d1}
 .fg .k b{font-weight:600}
-#hcDimFigs .v{font-size:clamp(20px,1.9vw,25px)}
+#hcDimFigs .v,#batFigs .v{font-size:clamp(20px,1.9vw,25px)}
+#arbBloco{align-items:start}
 #hcTabValor td:first-child{white-space:nowrap}#hcTabValor th{white-space:normal;vertical-align:bottom}
 .fig{position:relative;min-height:250px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -511,8 +512,15 @@ svg text{font-family:Outfit,system-ui,sans-serif;font-size:13.5px;fill:var(--mut
 
   <div class="aba esconde" role="tabpanel" id="p-baterias" aria-labelledby="t-baterias">
     <div class="painel">
-      <h3>Baterias para cobrir o consumo da noite</h3>
+      <h3 id="batTit">Baterias para cobrir o consumo da noite</h3>
       <p class="mut" style="margin:6px 0 14px" id="batTexto">A bateria guarda o que sobraria para a rede durante o dia e entrega à noite. Essa energia deixa de pagar Fio B, ICMS, tributos e ECR. No Grupo A verde, a bateria descarrega primeiro no horário de ponta.</p>
+      <fieldset style="margin:0 0 14px"><legend>Como a bateria carrega</legend>
+        <div class="seg">
+          <label><input type="radio" name="batModo" value="solar" checked><span>Com a geração solar<small>guarda o excedente do dia</small></span></label>
+          <label><input type="radio" name="batModo" value="ponta"><span>Sem geração própria<small>carrega fora de ponta, usa na ponta</small></span></label>
+        </div>
+      </fieldset>
+      <div class="aviso lar esconde" id="arbAviso" style="margin:0 0 14px"><span id="arbAvisoTxt"></span> <button type="button" class="bt2" id="arbLigarHC" style="margin-top:8px">Ligar a Tarifa Hora Certa</button></div>
       <p class="alerta esconde" id="batBenef" style="margin:0 0 14px">Unidade beneficiária: não há geração no local para carregar baterias. Simule as baterias na unidade onde o sistema será instalado.</p>
       <div class="form2">
         <div><label class="rot" for="batModelo">Modelo</label><select class="inp" id="batModelo"></select></div>
@@ -524,7 +532,11 @@ svg text{font-family:Outfit,system-ui,sans-serif;font-size:13.5px;fill:var(--mut
         <span class="rot" style="margin:0 8px 0 0">Quantidade</span>
         <button type="button" id="batMenos" aria-label="Menos uma">−</button><output id="batQtd" aria-live="polite">0</output><button type="button" id="batMais" aria-label="Mais uma">+</button>
         <button type="button" class="bt2 claro" id="batSug" style="margin-left:8px">Usar sugestão</button>
-        <label class="ck" style="margin-left:auto"><input type="checkbox" id="batRel"> Incluir no relatório e no retorno</label>
+        <label class="ck" style="margin-left:auto"><input type="checkbox" id="batRel"> <span id="batRelTxt">Incluir no relatório e no retorno</span></label>
+      </div>
+      <div class="form2 esconde" id="arbBloco" style="margin-top:14px">
+        <div><label class="rot" for="arbInvest">Valor do sistema de baterias</label><div class="unid"><span>R$</span><input class="inp num" id="arbInvest" type="number" inputmode="decimal" min="0" step="500" value="35000"></div><p class="dica">Baterias, inversor híbrido e instalação, para a quantidade escolhida.</p></div>
+        <div><label class="rot" for="arbPerda">Perda de capacidade</label><div class="unid"><input class="inp num" id="arbPerda" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="2"><span>% ao ano</span></div><p class="dica">Quanto a bateria perde de energia utilizável por ano de uso.</p></div>
       </div>
     </div>
     <div class="figs" id="batFigs"></div>
@@ -532,6 +544,11 @@ svg text{font-family:Outfit,system-ui,sans-serif;font-size:13.5px;fill:var(--mut
       <h3 style="margin-bottom:10px">Economia conforme o número de baterias</h3>
       <div class="scroll"><table id="batTabela"></table></div>
       <p class="dica" id="batRodape"></p>
+    </div>
+    <div class="painel esconde" id="arbPainel">
+      <h3 id="arbTit">Economia acumulada da bateria</h3>
+      <div class="fig" id="figArbBox" style="min-height:270px"><svg id="figArb" role="img" aria-label="Economia acumulada da bateria contra o investimento"></svg></div>
+      <p class="dica" id="arbNota"></p>
     </div>
   </div>
 
@@ -627,10 +644,10 @@ body.apres .apres-cab{display:block}body.apres #subtitulo{display:none}
 </style>
 <div class="barra-fixa" id="barraFixa" aria-hidden="true"><span>Economia <b id="bfPct">0%</b></span><span id="bfConta"></span></div>
 
-<script src="motor.js?v=202612132155"></script>
-<script src="simulador.js?v=202612132155"></script>
-<script src="leitor.js?v=202612132155"></script>
-<script src="relatorio.js?v=202612132155"></script>
-<script src="app.js?v=202612132155"></script>
+<script src="motor.js?v=202612141000"></script>
+<script src="simulador.js?v=202612141000"></script>
+<script src="leitor.js?v=202612141000"></script>
+<script src="relatorio.js?v=202612141000"></script>
+<script src="app.js?v=202612141000"></script>
 </body>
 </html>

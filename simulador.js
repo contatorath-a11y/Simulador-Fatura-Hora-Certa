@@ -483,11 +483,65 @@ function serieMensal(e, meses = 360) {
   }
   return serie;
 }
+/* ------------------------------------------------------------------ Bateria sem geração própria (deslocamento de ponta) */
+// Carrega com energia da rede no fora de ponta e descarrega na ponta (e depois no intermediário), um ciclo por dia útil.
+// Só traz economia onde a ponta é mais cara: Tarifa Hora Certa (Grupo B) ou Grupo A verde.
+const DIAS_UTEIS = 21;                                               // dias úteis por mês: fins de semana e feriados não têm ponta
+const arbitragemAplica = (e) => e.grupo === "A" || !!e.hc;
+/** Consumo do mês em cada posto, em kWh. */
+function kwhPostos(e) {
+  if (e.grupo === "A") return { P: Math.max(0, e.p), I: 0, FP: Math.max(0, e.fp) };
+  const sh = partilha(e.postos), C = Math.max(0, e.consumo);
+  return { P: C * sh.P, I: C * sh.I, FP: C * sh.FP };
+}
+/** Energia deslocada por mês. cap = fração da capacidade que resta (perda com os anos). */
+function energiaArbitragem(e, bat, qtd, efic, cap = 1) {
+  if (!qtd) return null;
+  const k = kwhPostos(e), util = bat.util * qtd * cap;
+  const limP = bat.kw ? bat.kw * qtd * 3 : Infinity, limI = bat.kw ? bat.kw * qtd * 2 : Infinity;   // ponta de 3 h, intermediário de 2 h
+  const dP = Math.min(util, k.P / DIAS_UTEIS, limP), dI = Math.min(util - dP, k.I / DIAS_UTEIS, limI);
+  const DP = dP * DIAS_UTEIS, DI = Math.max(0, dI) * DIAS_UTEIS, D = DP + DI, Dc = D / efic;
+  return { DP, DI, D, Dc, perdas: Dc - D, util, porDia: dP + Math.max(0, dI), dias: DIAS_UTEIS };
+}
+/** Conta do mês sem geração, com a bateria deslocando a energia en (null = sem bateria). */
+function contaArbitragem(e, en) {
+  const k = kwhPostos(e), DP = en ? en.DP : 0, DI = en ? en.DI : 0, Dc = en ? en.Dc : 0;
+  if (e.grupo === "A") return calcA({ ...e, geracao: 0, bat: null, fp: k.FP + Dc, p: k.P - DP }).semSolar;
+  const P = k.P - DP, I = k.I - DI, FP = k.FP + Dc, C = P + I + FP;
+  return calcHC({ ...e, geracao: 0, bat: null, consumo: C, postos: { P: (P / C) * 100, I: (I / C) * 100, FP: (FP / C) * 100 }, simFP: 0 }).semHC;
+}
+function tabelaArbitragem(e, bat, efic) {
+  const sem = contaArbitragem(e, null), linhas = [];
+  for (let q = 0; q <= bat.max; q++) {
+    const en = energiaArbitragem(e, bat, q, efic), com = q ? contaArbitragem(e, en) : sem;
+    linhas.push({ q, en, kwh: en ? en.D : 0, kwhP: en ? en.DP : 0, com, ganho: sem - com });
+  }
+  const max = Math.max(...linhas.map((l) => l.ganho));
+  const sug = max > 1 ? linhas.find((l) => l.q > 0 && l.ganho >= 0.95 * max) : null;
+  return { sem, linhas, sugestao: sug ? sug.q : 0, k: kwhPostos(e) };
+}
+/** Conta mês a mês sem e com a bateria, com o reajuste das tarifas e a perda de capacidade ao ano. */
+function serieArbitragem(e, bat, qtd, efic, perdaAno = 0.02, meses = 300) {
+  const vigFim = TAR[e.dist].fim, memo = new Map(), serie = [];
+  for (let m = 0; m < meses; m++) {
+    const k = Math.floor(m / 12), ano = IPCA_INICIO + k, mes = (m % 12) + 1;
+    const f = fatorTarifa(vigFim, ano, mes), anoR = Math.min(ano, 2029), chave = `${anoR}|${f}|${k}`;
+    if (!memo.has(chave)) {
+      const x = { ...e, ano: anoR, fator: f, pisCofins: undefined, bandeira: e.bandeiraPayback ?? 0 };
+      const en = energiaArbitragem(x, bat, qtd, efic, (1 - perdaAno) ** k);
+      memo.set(chave, { sem: contaArbitragem(x, null), com: contaArbitragem(x, en) });
+    }
+    const c = memo.get(chave);
+    serie.push({ ano, mes, semSolar: c.sem, comSolar: c.com, economia: c.sem - c.com });
+  }
+  return serie;
+}
+
 function payback(serie, valor) {
   let a = 0;
   for (let m = 0; m < serie.length; m++) { a += serie[m].economia; if (valor > 0 && a >= valor) return m + 1; }
   return null;
 }
 
-global.Simulador = { DISTRIBUIDORAS, DIST, TAR, ICMS, SUBGRUPO, BATERIAS, BANDEIRAS, HC, POSTOS, NOME_POSTO, horarios, tarifaHC, etapaHC, semSolarNaHC, partilha, regraDe, calcB, calcA, calcHC, calc, dimensionarHC, valorPorPosto, comparaBandeiras, energiaBateria, tabelaBaterias, serieMensal, payback };
+global.Simulador = { DISTRIBUIDORAS, DIST, TAR, ICMS, SUBGRUPO, BATERIAS, BANDEIRAS, HC, POSTOS, NOME_POSTO, horarios, tarifaHC, etapaHC, semSolarNaHC, partilha, regraDe, calcB, calcA, calcHC, calc, dimensionarHC, valorPorPosto, comparaBandeiras, energiaBateria, tabelaBaterias, serieMensal, payback, DIAS_UTEIS, arbitragemAplica, kwhPostos, energiaArbitragem, contaArbitragem, tabelaArbitragem, serieArbitragem };
 })(typeof window !== "undefined" ? window : globalThis);

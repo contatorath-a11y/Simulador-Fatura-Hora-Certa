@@ -12,7 +12,8 @@ Com o botão **Tarifa Hora Certa** desligado, a ferramenta funciona exatamente c
 - a **geração necessária para zerar a conta** na Hora Certa e na convencional (kWh e kWp);
 - quanto vale um kWh em cada posto, a conta conforme a parte do consumo na ponta e a lista de impactos no dimensionamento;
 - o **enquadramento** do cliente (etapas de abril de 2028, 2029 e 2031; novos participantes do SCEE sem opção de tarifa plana);
-- baterias descarregando primeiro na ponta, payback e relatório em PDF com a seção da Hora Certa.
+- baterias descarregando primeiro na ponta, payback e relatório em PDF com a seção da Hora Certa;
+- **bateria sem geração própria** (aba Baterias WEG): carrega com energia da rede no fora de ponta e descarrega na ponta e depois no intermediário, um ciclo por dia útil (21 por mês), com ganho por mês, payback, economia e retorno em 10 anos. Vale na Tarifa Hora Certa e no Grupo A verde.
 
 ## Como abrir
 

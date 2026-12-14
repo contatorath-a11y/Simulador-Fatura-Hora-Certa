@@ -28,8 +28,8 @@ $("batModelo").innerHTML = S.BATERIAS.map((b) => `<option value="${b.id}">${esc(
 
 /* ---------------- estado ---------------- */
 const CHAVE = "solturi-simulador-v2";
-const CAMPOS = ["cliente", "endereco", "uc", "consultor", "dist", "consumo", "reservado", "descRes", "fp", "ponta", "demContr", "demMed", "geracao", "diurno", "simultNum", "inicioComp", "cipSem", "cipCom", "fator", "cbs", "pis", "invest", "entrada", "prazo", "parcela", "carencia", "taxa", "batModelo", "batUtil", "batEfic", "hcP", "hcI", "hcFP", "hcSimNum", "hcProd"];
-const RADIOS = ["classe", "tensao", "modal", "lig", "perfil", "ano", "forma", "bandeira"];
+const CAMPOS = ["cliente", "endereco", "uc", "consultor", "dist", "consumo", "reservado", "descRes", "fp", "ponta", "demContr", "demMed", "geracao", "diurno", "simultNum", "inicioComp", "cipSem", "cipCom", "fator", "cbs", "pis", "invest", "entrada", "prazo", "parcela", "carencia", "taxa", "batModelo", "batUtil", "batEfic", "hcP", "hcI", "hcFP", "hcSimNum", "hcProd", "arbInvest", "arbPerda"];
+const RADIOS = ["classe", "tensao", "modal", "lig", "perfil", "ano", "forma", "bandeira", "batModo"];
 const CHECKS = ["irrigante", "semEcr", "usarTaxa", "batRel", "simultManual", "beneficiaria", "hc", "hcSimEditado"];
 let batQtd = 0;
 function ler() {
@@ -428,7 +428,10 @@ function desenharPonta() {
 /* ---------------- baterias ---------------- */
 let ultBat = null;
 // baterias entram no retorno, no relatório e no resumo só se marcadas e se a unidade tem geração no local
-const bateriaNaConta = () => !!(ult && !ult.st.beneficiaria && ult.st.batRel && batQtd > 0 && ultBat);
+const modoBat = () => radio("batModo") || "solar";
+const bateriaNaConta = () => !!(ult && modoBat() === "solar" && !ult.st.beneficiaria && ult.st.batRel && batQtd > 0 && ultBat);
+// bateria sem geração própria: vai para o relatório e o resumo se marcada
+const arbitragemNaConta = () => !!(ult && modoBat() === "ponta" && ult.st.batRel && batQtd > 0 && ultArb && ultArb.sel);
 function bateriaAtual() {
   const b = S.BATERIAS.find((x) => x.id === $("batModelo").value) || S.BATERIAS[0];
   return { ...b, util: nb("batUtil", b.util) || b.util };
@@ -439,6 +442,13 @@ function renderBaterias() {
   if (batQtd > bat.max) batQtd = bat.max;
   $("batQtd").textContent = batQtd;
   $("batNota").textContent = `${bat.nome}: ${bat.nota}. Até ${bat.max} unidades nesta simulação.`;
+  const arb = modoBat() === "ponta";
+  $("arbPainel").classList.toggle("esconde", !arb);
+  $("batRelTxt").textContent = arb ? "Incluir no relatório" : "Incluir no relatório e no retorno";
+  if (arb) return renderArbitragem(bat, efic);
+  $("batTit").textContent = "Baterias para cobrir o consumo da noite";
+  $("arbBloco").classList.add("esconde"); $("arbAviso").classList.add("esconde");
+  ultArb = null;
   const tb = S.tabelaBaterias(ult.e, bat, efic);
   ultBat = { bat, efic, tb };
   const base = tb.base, sel = tb.linhas[batQtd], semSobra = base.kwh.injetado < 1, benef = !!ult.st.beneficiaria;
@@ -461,6 +471,53 @@ function renderBaterias() {
     tb.linhas.map((l) => `<tr class="${l.q === batQtd ? "sel" : ""}"><td>${l.q === 0 ? "Só solar" : l.q}${l.q === tb.sugestao && l.q ? ' <span class="selo">sugestão</span>' : ""}</td><td class="n">${num(l.kwh)}</td><td class="n">${esc(brl(l.total))}</td><td class="n">${esc(pct(l.pct, 1))}</td><td class="n">${esc(brl(l.ganho))}</td></tr>`).join("") + "</tbody>";
   $("batRodape").textContent = semSobra ? "Não sobra energia solar de dia para carregar baterias: aumente a geração ou reduza o consumo simultâneo." :
     `De dia sobram ${num(base.kwh.injetado)} kWh por mês para a rede. A sugestão é a menor quantidade que alcança 95% do ganho possível.`;
+}
+
+/* ---------------- bateria sem geração própria ---------------- */
+let ultArb = null;
+function renderArbitragem(bat, efic) {
+  const e = ult.e, aplica = S.arbitragemAplica(e), A = e.grupo === "A";
+  $("batTit").textContent = "Bateria sem geração própria: carrega fora de ponta, usa na ponta";
+  $("batTexto").textContent = A
+    ? "Sem geração própria, a bateria carrega com energia da rede no fora de ponta (de madrugada) e descarrega no horário de ponta dos dias úteis, quando o kWh do Grupo A verde é mais caro. A demanda contratada não muda."
+    : "Sem geração própria, a bateria carrega com energia da rede no fora de ponta (de madrugada) e descarrega na ponta e depois no intermediário dos dias úteis, quando o kWh da Tarifa Hora Certa é mais caro. Sábados, domingos e feriados não têm ponta.";
+  $("batBenef").classList.add("esconde");
+  $("arbAviso").classList.toggle("esconde", aplica);
+  $("arbBloco").classList.toggle("esconde", !aplica);
+  for (const id of ["batFigs", "batTabPainel", "arbPainel"]) $(id).classList.toggle("esconde", !aplica);
+  for (const id of ["batMenos", "batMais", "batRel"]) $(id).disabled = !aplica;
+  if (!aplica) {
+    ultArb = null;
+    $("arbAvisoTxt").textContent = "Na tarifa convencional o kWh custa o mesmo em qualquer horário: carregar fora de ponta e usar na ponta não reduz a conta, e as perdas da bateria aumentam o consumo. Ligue a Tarifa Hora Certa (ou simule o Grupo A verde) para ver o ganho.";
+    $("batSug").disabled = true;
+    return;
+  }
+  const tb = S.tabelaArbitragem(e, bat, efic), sel = tb.linhas[batQtd];
+  const invest = Math.max(0, nb("arbInvest")), perda = Math.min(20, Math.max(0, nb("arbPerda", 2))) / 100;
+  const serie = batQtd ? S.serieArbitragem(e, bat, batQtd, efic, perda) : null;
+  const pb = serie ? S.payback(serie, invest) : null, e10 = serie ? serie.slice(0, 120).reduce((s, x) => s + x.economia, 0) : 0;
+  const roi = serie && invest > 0 ? (e10 - invest) / invest : null;
+  ultArb = { tb, sel, invest, perda, serie, pb, e10, roi, bat, efic, qtd: batQtd };
+  $("batSug").textContent = tb.sugestao ? `Usar sugestão (${tb.sugestao})` : "Sem sugestão";
+  $("batSug").disabled = !tb.sugestao;
+  const en = sel.en, porKwh = sel.kwh > 0 ? sel.ganho / sel.kwh : 0;
+  $("batFigs").innerHTML = [
+    { k: batQtd ? `Ganho com ${batQtd} ${batQtd > 1 ? "baterias" : "bateria"}` : "Ganho da bateria", v: brl(sel.ganho) + "/mês", d: batQtd ? `conta de ${brl(tb.sem)} para ${brl(sel.com)}; cobre ${num(sel.kwhP)} de ${num(tb.k.P)} kWh de ponta` : "escolha a quantidade de baterias", c: "verde" },
+    { k: "Payback", v: pb ? `${pb} meses` : "—", d: !batQtd ? "escolha a quantidade" : pb ? meses(pb) : invest ? "não se paga em 25 anos" : "informe o valor do sistema", c: "dest" },
+    { k: "Economia em 10 anos", v: brl0(e10), d: "com reajuste das tarifas e perda de capacidade" },
+    { k: "Retorno em 10 anos", v: roi == null ? "—" : `${roi >= 0 ? "+" : "−"}${pct(Math.abs(roi))}`, d: roi == null ? (batQtd ? "informe o valor do sistema" : "escolha a quantidade") : `sobre ${brl0(invest)} investidos` },
+  ].map((f) => `<div class="fg ${f.c || ""}"><div class="k">${esc(f.k)}</div><div class="v num">${esc(f.v)}</div><div class="d">${esc(f.d)}</div></div>`).join("");
+  $("batTabela").innerHTML = `<thead><tr><th>Baterias</th><th class="n">Ponta coberta</th>${A ? "" : '<th class="n">Intermediário</th>'}<th class="n">Conta com bateria</th><th class="n">Ganho/mês</th><th class="n">Ganho/ano</th></tr></thead><tbody>` +
+    tb.linhas.map((l) => `<tr class="${l.q === batQtd ? "sel" : ""}"><td>${l.q === 0 ? "Sem bateria" : l.q}${l.q === tb.sugestao && l.q ? ' <span class="selo">sugestão</span>' : ""}</td><td class="n">${num(l.kwhP)} kWh</td>${A ? "" : `<td class="n">${num(l.en ? l.en.DI : 0)} kWh</td>`}<td class="n">${esc(brl(l.com))}</td><td class="n">${esc(brl(l.ganho))}</td><td class="n">${esc(brl0(l.ganho * 12))}</td></tr>`).join("") + "</tbody>";
+  $("batRodape").textContent = (en ? `A bateria carrega ${num(en.Dc)} kWh por mês no fora de ponta, com ${num(en.perdas)} kWh de perdas (eficiência de ${pct(efic)}), e entrega ${num(en.D)} kWh na ${A ? "ponta" : "ponta e no intermediário"}: cerca de R$ ${num(porKwh, 2)} de ganho por kWh deslocado. ` : "") +
+    `Um ciclo por dia útil (${S.DIAS_UTEIS} por mês). A sugestão é a menor quantidade que alcança 95% do ganho possível; acima dela a bateria já cobre ${A ? "a ponta" : "a ponta e o intermediário"}.`;
+  $("arbTit").textContent = pb ? `A bateria se paga em ${meses(pb)}` : "Economia acumulada da bateria";
+  $("arbNota").textContent = `Conta sem bateria e com bateria no mesmo faturamento (${A ? "Grupo A verde" : "Tarifa Hora Certa"}), com reajuste anual projetado das tarifas e perda de capacidade de ${num(perda * 100, 1)}% ao ano. Sem manutenção nem troca de equipamentos.`;
+  desenharArb();
+}
+function desenharArb() {
+  if (!ultArb || !ultArb.serie) { const s = $("figArb"); if (s) s.innerHTML = ""; return; }
+  graficoAcumulado($("figArb"), { serie: ultArb.serie, meta: ultArb.invest, metaTxt: "Investimento", pm: ultArb.pb, maxN: 300 });
 }
 
 /* ---------------- pagamento e retorno ---------------- */
@@ -539,11 +596,11 @@ function desenharSimult() {
   g += `<line x1="${cx}" x2="${cx}" y1="${cy}" y2="${H - mb}" stroke="var(--lar)" stroke-dasharray="4 4"/><circle cx="${cx}" cy="${cy}" r="7" fill="var(--lar)" stroke="var(--panel)" stroke-width="3"/><text x="${lx}" y="${ly}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${esc(lbl)}</text>`;
   s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.innerHTML = g;
 }
-function desenharPay() {
-  const s = $("figPay"), W = s.clientWidth, H = s.clientHeight;
-  if (!W || !H || !ult?.pay) return;
-  const { serie, meta, metaTxt, pm } = ult.pay;
-  const N = Math.min(360, Math.max(60, Math.ceil(((pm || 60) * 1.8) / 12) * 12));
+function desenharPay() { if (ult?.pay) graficoAcumulado($("figPay"), ult.pay); }
+function graficoAcumulado(s, { serie, meta, metaTxt, pm, maxN = 360 }) {
+  const W = s.clientWidth, H = s.clientHeight;
+  if (!W || !H || !serie?.length) return;
+  const N = Math.min(maxN, serie.length, Math.max(60, Math.ceil(((pm || 60) * 1.8) / 12) * 12));
   let a = 0; const A = serie.slice(0, N).map((x) => (a += x.economia));
   const ml = W < 520 ? 66 : 80, mr = 22, mt = 22, mb = 32;
   const maxY = Math.max(A[N - 1], meta) * 1.06 || 1, st = passoBom(maxY, 4), y1 = Math.ceil(maxY / st) * st;
@@ -561,6 +618,7 @@ function desenharPay() {
 const roSim = new ResizeObserver(() => desenharSimult()); roSim.observe($("figSimultBox"));
 const roPay = new ResizeObserver(() => desenharPay()); roPay.observe($("figPayBox"));
 const roPonta = new ResizeObserver(() => desenharPonta()); roPonta.observe($("figPontaBox"));
+const roArb = new ResizeObserver(() => desenharArb()); roArb.observe($("figArbBox"));
 
 /* ---------------- abas ---------------- */
 const ABAS = ["economia", "horacerta", "baterias", "pagamento", "calculo"];
@@ -569,7 +627,7 @@ function abrirAba(id, foco) {
   if (!ABAS.includes(id) || !abaVisivel(id)) id = "economia";
   for (const a of ABAS) { $("t-" + a).setAttribute("aria-selected", a === id); $("p-" + a).classList.toggle("esconde", a !== id); }
   if (foco) $("t-" + id).focus();
-  requestAnimationFrame(() => { desenharSimult(); desenharPay(); desenharPonta(); });
+  requestAnimationFrame(() => { desenharSimult(); desenharPay(); desenharPonta(); desenharArb(); });
 }
 for (const a of ABAS) $("t-" + a).addEventListener("click", () => { history.replaceState(null, "", "#" + a); abrirAba(a); });
 document.querySelector("[role=tablist]").addEventListener("keydown", (ev) => {
@@ -689,6 +747,13 @@ function dadosRelatorio() {
     const l = ultBat.tb.linhas[batQtd];
     bateria = [["Baterias", `${batQtd} x ${ultBat.bat.nome}`], ["Economia com baterias", `${pct(l.pct)} (conta de ${brl(l.total)}/mês)`], ["Ganho das baterias", `${brl(l.ganho)}/mês`], ["Energia da noite coberta", `${num(l.kwh)} kWh/mês`]];
   }
+  if (arbitragemNaConta()) {
+    const a = ultArb, en = a.sel.en;
+    bateria = [["Bateria sem geração própria", `${a.qtd} x ${a.bat.nome}`], ["Como funciona", `carrega no fora de ponta e descarrega na ${e.grupo === "A" ? "ponta" : "ponta e no intermediário"}, ${S.DIAS_UTEIS} dias úteis por mês`],
+      ["Conta sem bateria", `${brl(a.tb.sem)}/mês`], ["Conta com bateria", `${brl(a.sel.com)}/mês`], ["Ganho da bateria", `${brl(a.sel.ganho)}/mês (${brl0(a.sel.ganho * 12)} por ano)`],
+      ["Energia deslocada", `${num(en.D)} kWh/mês (${num(en.DP)} kWh de ponta)`],
+      ...(a.invest > 0 ? [["Valor do sistema de baterias", brl(a.invest)], ["Payback", a.pb ? `${a.pb} meses (${meses(a.pb)})` : "acima de 25 anos"], ["Economia em 10 anos", brl0(a.e10)], ["Retorno em 10 anos", `${a.roi >= 0 ? "+" : "−"}${pct(Math.abs(a.roi))}`]] : [])];
+  }
   let horaCerta = null;
   if (e.hc) {
     const h = S.horarios(st.dist), dm = ult.dimHC;
@@ -706,6 +771,7 @@ function dadosRelatorio() {
     "A energia consumida enquanto o sistema gera não passa pelo medidor e não paga Fio B, ICMS, tributos nem ECR.",
     "Payback com reajuste anual projetado das tarifas, bandeira verde, Fio B de 100% a partir de 2029 e perda de 0,5% ao ano na geração.",
     "Bandeiras tarifárias (R$ por 100 kWh, sem tributos): amarela 1,885; vermelha patamar 1 4,463; vermelha patamar 2 7,877. Só a energia que paga tarifa cheia paga bandeira.",
+    ...(arbitragemNaConta() ? [`Bateria sem geração própria: um ciclo por dia útil (${S.DIAS_UTEIS} por mês), carga com energia da rede no fora de ponta e descarga na ponta${e.grupo === "A" ? "" : " e depois no intermediário"}; eficiência de ${pct(ultArb.efic)} ida e volta e perda de capacidade de ${num(ultArb.perda * 100, 1)}% ao ano; conta sem e com bateria no mesmo faturamento, com reajuste anual projetado das tarifas.`] : []),
     ...(e.hc ? [
       `Tarifa Hora Certa: tarifas da modalidade Branca da ANEEL (REH ${S.TAR[st.dist].reh}). Créditos injetados no fora de ponta, usados primeiro no mesmo posto e convertidos pela relação da TE Energia nos outros postos (REN 1.000/2021, art. 655-G). Fio B, ICMS, tributos e ECR pela TUSD de cada posto; custo de disponibilidade na tarifa fora de ponta.`,
       "Enquadramento conforme comunicados da ANEEL de 11/12/2026 (CP 046/2025); a resolução definitiva ainda não foi publicada e os postos podem mudar no Ciclo 2. O perfil por posto é estimativa até a medição por posto.",
@@ -773,6 +839,7 @@ function resumo() {
   const v2 = (ult.bandeiras || []).find((b) => b.id === "vermelha2");
   if (v2) out.push(`Na bandeira vermelha 2: sem solar a conta sobe ${brl(v2.sem)}/mês; com solar, só ${brl(v2.com)}/mês`);
   if (bateriaNaConta()) { const l = ultBat.tb.linhas[batQtd]; out.push(`Com ${batQtd} x ${ultBat.bat.nome}: ${pct(l.pct)} de economia, conta de ${brl(l.total)}/mês`); }
+  if (arbitragemNaConta()) { const a = ultArb; out.push(`Bateria sem geração própria (${a.qtd} x ${a.bat.nome}): carrega fora de ponta e usa na ponta; ganho de ${brl(a.sel.ganho)}/mês` + (a.pb ? `, payback de ${meses(a.pb)}` : "")); }
   if (ult.pay?.pm) out.push(`Payback${ult.pay.fin?.ok ? " financiado" : ""}: ${ult.pay.pm} meses (${meses(ult.pay.pm)})`);
   out.push("", "Simulação sem vínculo com a distribuidora ou com a ANEEL.");
   if ($("consultor").value) out.push(`Consultor: ${$("consultor").value}`);
@@ -818,7 +885,7 @@ $("simultNum").addEventListener("input", () => { $("simult").value = Math.min(10
 $("batModelo").addEventListener("change", () => { const b = S.BATERIAS.find((x) => x.id === $("batModelo").value); $("batUtil").value = b.util; batQtd = Math.min(batQtd, b.max); agendar(); });
 $("batMenos").addEventListener("click", () => { batQtd = Math.max(0, batQtd - 1); agendar(); });
 $("batMais").addEventListener("click", () => { batQtd = Math.min(bateriaAtual().max, batQtd + 1); agendar(); });
-$("batSug").addEventListener("click", () => { if (ultBat?.tb.sugestao) { batQtd = ultBat.tb.sugestao; agendar(); } });
+$("batSug").addEventListener("click", () => { const tb = modoBat() === "ponta" ? ultArb?.tb : ultBat?.tb; if (tb?.sugestao) { batQtd = tb.sugestao; agendar(); } });
 // Tarifa Hora Certa
 $("btnHC").addEventListener("click", () => {
   const liga = !$("hc").checked;
@@ -843,6 +910,9 @@ $("hcPresets").addEventListener("click", (ev) => {
   agendar();
 });
 $("hcProd").addEventListener("input", agendar);
+for (const el of document.querySelectorAll("input[name=batModo]")) el.addEventListener("change", agendar);
+for (const id of ["arbInvest", "arbPerda"]) $(id).addEventListener("input", agendar);
+$("arbLigarHC").addEventListener("click", () => { if (!$("hc").checked) $("btnHC").click(); });
 $("hcUsarGer").addEventListener("click", () => {
   if (!ult?.dimHC) return;
   $("geracao").value = Math.round(ult.dimHC.hc);
