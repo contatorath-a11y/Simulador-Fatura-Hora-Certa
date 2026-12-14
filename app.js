@@ -487,7 +487,7 @@ function renderRetorno() {
     figs.push({ k: `Parcela (${Math.round(nb("prazo", 72))}x)`, v: brl(fin.parcela), d: `taxa de ${num(fin.taxa * 100, 2)}% a.m.; total ${brl0(fin.totalPago)}` });
   }
   figs.push({ k: "Payback à vista", v: pb ? `${pb} meses` : "—", d: pb ? meses(pb) : invest ? "não se paga em 30 anos" : "informe o valor do kit", dest: !fin || !fin.ok });
-  figs.push({ k: "Economia em 25 anos", v: brl0(e25), d: comBat ? "com as baterias" : "com reajuste pelo IPCA" });
+  figs.push({ k: "Economia em 25 anos", v: brl0(e25), d: comBat ? "com as baterias" : "com reajuste das tarifas" });
   $("figsRet").innerHTML = figs.map((f) => `<div class="fg${f.dest ? " dest" : ""}"><div class="k">${esc(f.k)}</div><div class="v num">${esc(f.v)}</div><div class="d">${esc(f.d)}</div></div>`).join("");
   const bolso = $("bolso");
   if (fin && !fin.ok) { bolso.classList.remove("esconde"); bolso.textContent = (!st.usarTaxa && !(nb("parcela") > 0)) ? "Informe o valor da parcela da proposta, ou marque para calcular pela taxa." : "Financiamento: " + fin.erro; }
@@ -704,7 +704,7 @@ function dadosRelatorio() {
     `Fio B de 60% em 2026, 75% em 2027 e 90% em 2028 sobre a energia compensada (Lei 14.300/2022). ECR com fator de ${num(nb("fator", 52.4), 1)}%, prévia da ANEEL (Lei 15.269/2025, REN 1.176/2026).`,
     `CBS + IBS de ${num(nb("cbs", 10.5), 1)}% a partir de 2027; ICMS conforme a legislação de ${d.uf}.`,
     "A energia consumida enquanto o sistema gera não passa pelo medidor e não paga Fio B, ICMS, tributos nem ECR.",
-    "Payback com tarifas reajustadas pelo IPCA do Boletim Focus, bandeira verde, Fio B de 100% a partir de 2029 e perda de 0,5% ao ano na geração.",
+    "Payback com reajuste anual projetado das tarifas, bandeira verde, Fio B de 100% a partir de 2029 e perda de 0,5% ao ano na geração.",
     "Bandeiras tarifárias (R$ por 100 kWh, sem tributos): amarela 1,885; vermelha patamar 1 4,463; vermelha patamar 2 7,877. Só a energia que paga tarifa cheia paga bandeira.",
     ...(e.hc ? [
       `Tarifa Hora Certa: tarifas da modalidade Branca da ANEEL (REH ${S.TAR[st.dist].reh}). Créditos injetados no fora de ponta, usados primeiro no mesmo posto e convertidos pela relação da TE Energia nos outros postos (REN 1.000/2021, art. 655-G). Fio B, ICMS, tributos e ECR pela TUSD de cada posto; custo de disponibilidade na tarifa fora de ponta.`,

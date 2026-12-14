@@ -450,11 +450,28 @@ function tabelaBaterias(e, bat, efic) {
 
 /* ------------------------------------------------------------------ Payback mês a mês (sistema novo, janeiro de 2027) */
 const IPCA_INICIO = 2027;
+// Reajuste anual das tarifas no retorno: IPCA projetado (Boletim Focus) composto com um adicional real ao ano.
+// Parâmetro interno: não aparece na tela, no modo apresentação nem no relatório.
+const REAJUSTE_ADICIONAL = 0.028;
+/** Fator acumulado de reajuste no dia 15 do mês (1 enquanto vale a tarifa de hoje). vigFim: "AAAA-MM-DD". */
+function fatorTarifa(vigFim, ano, mes) {
+  const dia = `${ano}-${String(mes).padStart(2, "0")}-15`;
+  const prox = new Date(vigFim + "T12:00:00Z");
+  prox.setUTCDate(prox.getUTCDate() + 1);
+  let f = 1;
+  for (let n = 0; n < 40; n++) {
+    const dt = new Date(prox);
+    dt.setUTCFullYear(prox.getUTCFullYear() + n);
+    if (dt.toISOString().slice(0, 10) > dia) break;
+    f *= (1 + (M.IPCA_FOCUS[dt.getUTCFullYear()] ?? M.IPCA_DEPOIS)) * (1 + REAJUSTE_ADICIONAL);
+  }
+  return f;
+}
 function serieMensal(e, meses = 360) {
   const vigFim = TAR[e.dist].fim, memo = new Map(), serie = [];
   for (let m = 0; m < meses; m++) {
     const k = Math.floor(m / 12), ano = IPCA_INICIO + k, mes = (m % 12) + 1;
-    const f = M.fatorReajuste(vigFim, ano, mes), anoR = Math.min(ano, 2029), chave = `${anoR}|${f}|${k}`;
+    const f = fatorTarifa(vigFim, ano, mes), anoR = Math.min(ano, 2029), chave = `${anoR}|${f}|${k}`;
     if (!memo.has(chave)) {
       const deg = (1 - M.PERDA_PAINEL) ** k;
       const bat = e.bat ? { ...e.bat, D: e.bat.D * deg, Dc: e.bat.Dc * deg } : null;
