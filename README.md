@@ -1,0 +1,59 @@
+# Simulador de economia solar com a Tarifa Hora Certa — Solturi Energia Solar
+
+Versão do simulador da Solturi (parceira WEG) que dimensiona o sistema fotovoltaico com as regras da **Tarifa Hora Certa**, a tarifa horária da ANEEL para a baixa tensão (modalidade Branca, CP 046/2025, decisão de 11/12/2026). Atende Santa Catarina (Celesc e cooperativas) e Paraná (Copel, Cocel e Energisa Sul-Sudeste).
+
+Com o botão **Tarifa Hora Certa** desligado, a ferramenta funciona exatamente como o simulador atual (conta convencional). Ligado, ela passa a calcular:
+
+- a conta com o consumo dividido em **ponta**, **intermediário** e **fora de ponta** (percentual informado pelo consultor, com perfis típicos para começar);
+- a parte do consumo **fora de ponta** que acontece com o sol gerando (não passa pelo medidor); o resto do fora de ponta (noite, madrugada, fins de semana) vem da rede;
+- os créditos injetados no fora de ponta e usados nos outros postos com a **conversão pela TE Energia** (REN 1.000/2021, art. 655-G, § 5º): na ponta, cada kWh consumido pede mais de 1 kWh de crédito;
+- **Fio B, ICMS, CBS + IBS e ECR** pela TUSD de cada posto;
+- a comparação com a conta **convencional** e com a conta **sem solar na Hora Certa**;
+- a **geração necessária para zerar a conta** na Hora Certa e na convencional (kWh e kWp);
+- quanto vale um kWh em cada posto, a conta conforme a parte do consumo na ponta e a lista de impactos no dimensionamento;
+- o **enquadramento** do cliente (etapas de abril de 2028, 2029 e 2031; novos participantes do SCEE sem opção de tarifa plana);
+- baterias descarregando primeiro na ponta, payback e relatório em PDF com a seção da Hora Certa.
+
+## Como abrir
+
+É uma página estática, sem servidor e sem instalação.
+
+- **GitHub Pages:** em *Settings > Pages*, *Deploy from a branch*, ramo `main`, pasta `/ (root)`.
+- **No computador:** abra `index.html` no navegador (precisa de internet para a fonte e para as bibliotecas de PDF).
+
+## Pastas e arquivos
+
+| Arquivo | O que tem |
+|---|---|
+| `index.html` | A página do simulador |
+| `app.js` | Tela, abas, gráficos e relatório |
+| `simulador.js` | Regras por distribuidora, tarifas convencionais e da Tarifa Hora Certa, cálculo da Hora Certa |
+| `motor.js` | Motor de cálculo Celesc/Copel validado (conta convencional) |
+| `leitor.js` | Leitura da fatura em PDF |
+| `relatorio.js` | Relatório em PDF |
+| `fonte/tarifas_hora_certa.json` | Tarifas da modalidade Branca das 27 distribuidoras: para B1, B2 e B3, em cada posto (fora de ponta, intermediário, ponta), `[TUSD, TE, TE SCEE, Fio B, TE Energia]` em R$/kWh sem tributos; `TEEc` é a TE Energia da convencional |
+| `testes/hora_certa_plana.js` | Com as tarifas dos três postos iguais à convencional, a conta da Hora Certa tem de bater com o motor validado |
+
+Fonte das tarifas: dados abertos da ANEEL, *Tarifas de aplicação das distribuidoras* e *Componentes tarifárias 2026*, consulta de 13/12/2026. Os mesmos valores estão dentro de `simulador.js` (constante `HC`).
+
+## Teste
+
+Precisa do Node 20 ou mais novo, sem dependências:
+
+```
+node testes/hora_certa_plana.js
+```
+
+Resultado esperado: maior diferença de poucos centavos (R$ 0,06 em 475.200 combinações de distribuidora, classe, situação, ano, consumo, geração, ligação, simultaneidade e bandeira).
+
+## Premissas e pontos a confirmar
+
+- A resolução definitiva ainda não foi publicada no Diário Oficial; datas e regras vêm dos comunicados de 11/12/2026 e das Notas Técnicas Conjuntas 14/2026 e 18/2026.
+- Custo de disponibilidade cobrado na tarifa fora de ponta.
+- Créditos usados primeiro no fora de ponta, depois no intermediário e na ponta; toda a injeção entra no posto fora de ponta.
+- ECR por posto: fator × (TUSD + TE SCEE − Fio B pago) de cada posto.
+- Horários dos postos conferidos para Celesc (ponta 18h30 às 21h30) e Copel (18h às 21h); nas demais distribuidoras, suposto igual ao da Celesc (SC) ou da Copel (PR).
+- Os postos e valores podem mudar no Ciclo 2 da Tarifa Hora Certa.
+- A tarifa plana temporária (opção de saída) não é simulada.
+
+Simulação sem vínculo contratual: os valores reais dependem da fatura, da medição por posto e das regras vigentes.
