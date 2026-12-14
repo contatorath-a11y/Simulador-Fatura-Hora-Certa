@@ -244,8 +244,10 @@ function nasFaixas(fx, partes) {
 /** Conta sem solar na Hora Certa: consumo de cada posto pela tarifa do posto. */
 function semSolarHC(d, classe, T, C, sh, K, tr) {
   if (C < K) { const a = faixasIcms(d, classe, K); return arred2(nasFaixas(a, [{ q: K }]).reduce((s, x) => s + x.q * (T.FP.TUSD + T.FP.TE) * tr.g(x.a), 0)); }
-  const fx = faixasIcms(d, classe, C);
-  return arred2(nasFaixas(fx, POSTOS.map((p) => ({ q: C * sh[p], p }))).reduce((s, x) => s + x.q * (T[x.p].TUSD + T[x.p].TE) * tr.g(x.a), 0));
+  // cada posto é uma linha da fatura, arredondada como na conta com solar
+  const fx = faixasIcms(d, classe, C), V = { FP: 0, I: 0, P: 0 };
+  for (const x of nasFaixas(fx, POSTOS.map((p) => ({ q: C * sh[p], p })))) V[x.p] += x.q * (T[x.p].TUSD + T[x.p].TE) * tr.g(x.a);
+  return arred2(arred2(V.FP) + arred2(V.I) + arred2(V.P));
 }
 
 /**
@@ -341,9 +343,8 @@ function calcHC(e) {
   // comparação na tarifa convencional (motor validado), com a mesma simultaneidade
   const simTot = C > 0 ? Cx.FP * simFP / C : 0;
   const rConv = calcB({ ...e, hc: false, simult: simTot });
-  const anoBase = e.anoBase ?? e.ano;
-  const base = e.hcBase === "hc" || e.hcBase === "conv" ? e.hcBase : semSolarNaHC(C, anoBase) ? "hc" : "conv";
-  const semSolar = base === "hc" ? semHC : rConv.semSolar;
+  // a conta sem solar segue a característica do faturamento: na Tarifa Hora Certa, tarifas da Hora Certa com o mesmo perfil por posto
+  const base = "hc", semSolar = semHC;
 
   const mapaConv = Object.fromEntries(rConv.linhas.map((l) => [l.id, l.aConfirmar || []]));
   const nomeP = (p) => (abaixo && p === "FP" ? "Custo de disponibilidade (mínimo)" : `Energia ${p === "FP" ? "fora de ponta" : p === "I" ? "intermediária" : "de ponta"} não compensada` + (minimoAplicado && !abaixo && p === "FP" && u.FP > 0 ? " (mínimo)" : ""));
@@ -379,7 +380,7 @@ function calcHC(e) {
       postos: Object.fromEntries(POSTOS.map((p) => [p, { consumo: Cx[p], rede: R[p], comp: n[p], naoComp: abaixo ? 0 : u[p], bat: bat[p], creditos: n[p] / fa[p] }])),
     },
     fa, base, semHC, conv: { sem: rConv.semSolar, com: rConv.total, r: rConv }, simTot, sh,
-    cip: { sem: cipSem, com: cipCom }, bandeira: { sem: base === "hc" ? bandSemHC : rConv.bandeira.sem, com: bandCom },
+    cip: { sem: cipSem, com: cipCom }, bandeira: { sem: bandSemHC, com: bandCom },
   };
 }
 
@@ -457,7 +458,7 @@ function serieMensal(e, meses = 360) {
     if (!memo.has(chave)) {
       const deg = (1 - M.PERDA_PAINEL) ** k;
       const bat = e.bat ? { ...e.bat, D: e.bat.D * deg, Dc: e.bat.Dc * deg } : null;
-      const r = calc({ ...e, perfil: "novo", ano: anoR, anoBase: ano, fator: f, geracao: e.geracao * deg, bat, pisCofins: undefined, bandeira: e.bandeiraPayback ?? 0 });
+      const r = calc({ ...e, perfil: "novo", ano: anoR, fator: f, geracao: e.geracao * deg, bat, pisCofins: undefined, bandeira: e.bandeiraPayback ?? 0 });
       memo.set(chave, { sem: r.semSolar, com: r.total });
     }
     const c = memo.get(chave);

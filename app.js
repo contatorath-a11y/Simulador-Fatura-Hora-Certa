@@ -29,7 +29,7 @@ $("batModelo").innerHTML = S.BATERIAS.map((b) => `<option value="${b.id}">${esc(
 /* ---------------- estado ---------------- */
 const CHAVE = "solturi-simulador-v2";
 const CAMPOS = ["cliente", "endereco", "uc", "consultor", "dist", "consumo", "reservado", "descRes", "fp", "ponta", "demContr", "demMed", "geracao", "diurno", "simultNum", "inicioComp", "cipSem", "cipCom", "fator", "cbs", "pis", "invest", "entrada", "prazo", "parcela", "carencia", "taxa", "batModelo", "batUtil", "batEfic", "hcP", "hcI", "hcFP", "hcSimNum", "hcProd"];
-const RADIOS = ["classe", "tensao", "modal", "lig", "perfil", "ano", "forma", "bandeira", "hcBase"];
+const RADIOS = ["classe", "tensao", "modal", "lig", "perfil", "ano", "forma", "bandeira"];
 const CHECKS = ["irrigante", "semEcr", "usarTaxa", "batRel", "simultManual", "beneficiaria", "hc", "hcSimEditado"];
 let batQtd = 0;
 function ler() {
@@ -93,7 +93,7 @@ function entrada(st) {
   if (st.hc && grupo === "B") {
     const postos = { P: Math.max(0, nb("hcP")), I: Math.max(0, nb("hcI")), FP: Math.max(0, nb("hcFP")) }, sh = S.partilha(postos);
     const simFP = st.beneficiaria ? 0 : Math.min(100, Math.max(0, nb("hcSimNum"))) / 100;
-    Object.assign(e, { hc: true, postos, simFP, hcBase: st.hcBase || "auto", beneficiaria: !!st.beneficiaria, simult: sh.FP * simFP });
+    Object.assign(e, { hc: true, postos, simFP, beneficiaria: !!st.beneficiaria, simult: sh.FP * simFP });
     e.noturno = 1 - e.simult;
   }
   return e;
@@ -156,11 +156,7 @@ function ajustarHC(st, verde) {
   $("hcDicaSim").textContent = st.beneficiaria
     ? "Unidade beneficiária: sem geração no local, todo o consumo passa pelo medidor e é compensado com os créditos que vêm da geradora (gerados no fora de ponta)."
     : `${num(kSim)} kWh por mês na hora do sol (${pct(C ? kSim / C : 0)} do consumo total): não passam pelo medidor. Os outros ${num(kFP - kSim)} kWh fora de ponta (noite, madrugada e fins de semana sem sol) vêm da rede e são compensados sem conversão.`;
-  const ano = +st.ano, naHC = S.semSolarNaHC(C, ano), et = S.etapaHC(C);
-  $("hcDicaBase").textContent = st.hcBase === "auto" || !st.hcBase
-    ? (naHC ? `Automática: com ${num(C)} kWh/mês, sem solar o cliente já estaria na Hora Certa em ${ano} (etapa ${et.etapa}, desde ${et.inicio}).`
-      : `Automática: sem solar, em ${ano}, o cliente ainda estaria na convencional` + (et ? ` (entra na etapa ${et.etapa} em ${et.inicio}).` : " (abaixo de 500 kWh/mês não há enquadramento)."))
-    : st.hcBase === "conv" ? "A economia compara com a conta de hoje, na tarifa convencional." : "A economia compara com a conta sem solar na Hora Certa, com o mesmo perfil por posto.";
+  $("hcDicaBase").textContent = "A conta sem solar também é calculada na Tarifa Hora Certa, com o mesmo consumo por posto: a economia compara as duas contas no mesmo faturamento. A conta de hoje, na convencional, aparece na aba Hora Certa.";
 }
 
 /* ---------------- economia ---------------- */
@@ -212,7 +208,7 @@ function nomeLinha(l, r) {
 }
 function renderHeroi(st, e, r) {
   $("heroiRot").textContent = `Economia na conta de luz em ${st.ano}` + (e.hc ? " · Tarifa Hora Certa" : "");
-  $("kSem").textContent = e.hc ? (r.base === "hc" ? "Sem solar, na Hora Certa" : "Sem solar, na convencional") : "Sem energia solar";
+  $("kSem").textContent = e.hc ? "Sem solar, na Hora Certa" : "Sem energia solar";
   $("kCom").textContent = e.hc ? "Com solar, na Hora Certa" : "Com energia solar";
   $("pctEco").innerHTML = `${esc(pct(r.pct))}<small>de economia</small>`;
   $("vSem").textContent = brl(r.semSolar) + "/mês";
@@ -325,7 +321,7 @@ function renderHC() {
     lista.push(st.perfil === "gd1" ? "GD I pode optar pela tarifa plana até 31/12/2045." : "GD II pode optar pela tarifa plana temporária por até três anos na etapa (comunicado de 11/12/2026; a NT 14/2026 previa dois anos). Depois volta para a Hora Certa.");
     lista.push("A tarifa plana custa um pouco mais que a convencional (TUSD transporte × 1,08 e TE energia × 1,10) e não é simulada aqui.");
   }
-  lista.push(`Conta sem solar usada na economia: ${r.base === "hc" ? "na Hora Certa" : "na convencional"}` + (st.hcBase === "auto" ? (r.base === "hc" ? `, porque com ${num(C)} kWh/mês o cliente já estaria na Hora Certa em ${ano}.` : `, porque sem solar o cliente ainda estaria na convencional em ${ano}.`) : "."));
+  lista.push("A economia compara a conta sem solar e a conta com solar no mesmo faturamento, as duas na Tarifa Hora Certa e com o mesmo consumo por posto.");
   lista.push("Ficam fora do enquadramento automático: baixa renda (Tarifa Social), desconto social, iluminação pública e pré-pagamento.");
   $("hcEnq").textContent = txt;
   $("hcEnqLista").innerHTML = lista.map((t) => `<li>${esc(t)}</li>`).join("");
@@ -333,8 +329,8 @@ function renderHC() {
   // as quatro contas
   const dif = (a, b) => `${a >= b ? "+" : "−"} ${brl(Math.abs(a - b))}`;
   $("hcFigs").innerHTML = [
-    { k: "Sem solar · convencional", v: brl(r.conv.sem), d: r.base === "conv" ? "base da economia" : "conta de hoje", c: r.base === "conv" ? "dest" : "" },
-    { k: "Sem solar · Hora Certa", v: brl(r.semHC), d: `${dif(r.semHC, r.conv.sem)} com o mesmo perfil` + (r.base === "hc" ? "; base da economia" : ""), c: r.base === "hc" ? "dest" : "" },
+    { k: "Sem solar · Hora Certa", v: brl(r.semHC), d: `base da economia; ${dif(r.semHC, r.conv.sem)} contra a convencional`, c: "dest" },
+    { k: "Sem solar · convencional", v: brl(r.conv.sem), d: "conta de hoje, para comparação" },
     { k: "Com solar · convencional", v: brl(r.conv.com), d: "se a conta continuasse convencional" },
     { k: "Com solar · Hora Certa", v: brl(r.total), d: `${dif(r.total, r.conv.com)} por mês contra a convencional`, c: "lar" },
   ].map((f) => `<div class="fg ${f.c || ""}"><div class="k">${esc(f.k)}</div><div class="v num">${esc(f.v)}</div><div class="d">${esc(f.d)}</div></div>`).join("");
@@ -701,7 +697,7 @@ function dadosRelatorio() {
       ["Com solar, convencional", `${brl(r.conv.com)}/mês`], ["Com solar, Hora Certa", `${brl(r.total)}/mês`],
       ["Créditos na ponta", r.fa.P < 0.9999 ? `${num(1 / r.fa.P, 2)} kWh de crédito por kWh consumido` : "1 kWh de crédito por kWh (TE igual nos postos)"],
       ...(dm ? [["Geração para zerar a conta", `${num(dm.hc)} kWh/mês na Hora Certa; ${num(dm.conv)} kWh/mês na convencional`]] : []),
-      ["Conta sem solar usada na economia", r.base === "hc" ? "na Hora Certa" : "na convencional"]];
+      ["Conta sem solar usada na economia", "na Hora Certa, com o mesmo consumo por posto"]];
   }
   const premissas = [
     `Tarifas oficiais da ANEEL (${r.regra.ato.replace("REH ANEEL", "REH")}), sem bandeira tarifária, valores sem reajuste futuro na conta do mês.`,

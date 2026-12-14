@@ -8,7 +8,7 @@ Com o botão **Tarifa Hora Certa** desligado, a ferramenta funciona exatamente c
 - a parte do consumo **fora de ponta** que acontece com o sol gerando (não passa pelo medidor); o resto do fora de ponta (noite, madrugada, fins de semana) vem da rede;
 - os créditos injetados no fora de ponta e usados nos outros postos com a **conversão pela TE Energia** (REN 1.000/2021, art. 655-G, § 5º): na ponta, cada kWh consumido pede mais de 1 kWh de crédito;
 - **Fio B, ICMS, CBS + IBS e ECR** pela TUSD de cada posto;
-- a comparação com a conta **convencional** e com a conta **sem solar na Hora Certa**;
+- a conta **sem solar** no mesmo faturamento da conta com solar: com a Hora Certa ligada, as duas são calculadas nas tarifas da Hora Certa, com o mesmo consumo por posto (a conta convencional de hoje aparece só para comparação, na aba Hora Certa);
 - a **geração necessária para zerar a conta** na Hora Certa e na convencional (kWh e kWp);
 - quanto vale um kWh em cada posto, a conta conforme a parte do consumo na ponta e a lista de impactos no dimensionamento;
 - o **enquadramento** do cliente (etapas de abril de 2028, 2029 e 2031; novos participantes do SCEE sem opção de tarifa plana);

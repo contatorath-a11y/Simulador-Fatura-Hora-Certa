@@ -67,7 +67,7 @@ body.apres .versao{display:none}
         <h1>Simulador de economia solar</h1>
         <p id="subtitulo">Conta de luz com e sem energia solar, com Fio B, ICMS e ECR, baterias WEG e financiamento. Santa Catarina e Paraná.</p>
         <p class="hc-faixa esconde" id="hcFaixa">Dimensionando com a Tarifa Hora Certa</p>
-        <p class="versao" id="versao">versão 13/12/2026 21:30 · Tarifa Hora Certa</p>
+        <p class="versao" id="versao">versão 13/12/2026 21:45 · Tarifa Hora Certa</p>
         <p class="apres-cab" id="apresCab"></p>
       </div>
     </div>
@@ -264,14 +264,7 @@ details.av summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;a
         <div class="unid valor"><input class="inp num" id="hcSimNum" type="number" inputmode="numeric" min="0" max="100" step="1" value="50" aria-label="Consumo fora de ponta simultâneo"><span>%</span></div>
       </div>
       <p class="dica" id="hcDicaSim"></p>
-      <fieldset style="margin:10px 0 0"><legend>Comparar com a conta sem solar na</legend>
-        <div class="seg">
-          <label><input type="radio" name="hcBase" value="auto" checked><span>Automática<small>pelo enquadramento</small></span></label>
-          <label><input type="radio" name="hcBase" value="conv"><span>Convencional<small>conta de hoje</small></span></label>
-          <label><input type="radio" name="hcBase" value="hc"><span>Hora Certa<small>mesmo perfil</small></span></label>
-        </div>
-      </fieldset>
-      <p class="dica" id="hcDicaBase"></p>
+      <p class="dica" id="hcDicaBase" style="margin-top:10px"></p>
       <input type="checkbox" id="hc" hidden tabindex="-1" aria-hidden="true">
       <input type="checkbox" id="hcSimEditado" hidden tabindex="-1" aria-hidden="true">
     </div>
@@ -634,10 +627,10 @@ body.apres .apres-cab{display:block}body.apres #subtitulo{display:none}
 </style>
 <div class="barra-fixa" id="barraFixa" aria-hidden="true"><span>Economia <b id="bfPct">0%</b></span><span id="bfConta"></span></div>
 
-<script src="motor.js?v=202612132130"></script>
-<script src="simulador.js?v=202612132130"></script>
-<script src="leitor.js?v=202612132130"></script>
-<script src="relatorio.js?v=202612132130"></script>
-<script src="app.js?v=202612132130"></script>
+<script src="motor.js?v=202612132145"></script>
+<script src="simulador.js?v=202612132145"></script>
+<script src="leitor.js?v=202612132145"></script>
+<script src="relatorio.js?v=202612132145"></script>
+<script src="app.js?v=202612132145"></script>
 </body>
 </html>
