@@ -15,6 +15,8 @@ Com o botão **Tarifa Hora Certa** desligado, a ferramenta funciona exatamente c
 - baterias descarregando primeiro na ponta, payback e relatório em PDF com a seção da Hora Certa;
 - **bateria sem geração própria** (aba Baterias WEG): carrega com energia da rede no fora de ponta e descarrega na ponta e depois no intermediário, um ciclo por dia útil (21 por mês), com ganho por mês, payback, economia e retorno em 10 anos. Vale na Tarifa Hora Certa e no Grupo A verde.
 - **aba Manual**, ao lado de "Como calculamos": o manual de uso do simulador para o time comercial, com índice por seção. Some no modo apresentação e não entra no relatório em PDF.
+- **aba Configuração**, ao lado de "Manual": IPCA projetado e aumento real de cada ano (2027, 2028 e 2029 em diante), com o reajuste total. O payback, a economia em 25 anos e o retorno da bateria sem geração são recalculados na hora. Os percentuais ficam salvos no navegador; os valores padrão estão em `simulador.js`, constante `REAJUSTE_PADRAO`. Some no modo apresentação e os percentuais não entram no relatório em PDF.
+- **economia com bateria na aba Economia**: com baterias carregando pelo solar, a aba Economia tem o seletor *Sem bateria / Com N baterias*. Ele é a mesma opção "Incluir na economia, no retorno e no relatório" da aba Baterias WEG, e vale para a economia, o retorno, o relatório em PDF e o resumo. Ao escolher a primeira bateria, ela já entra na conta.
 
 ## Como abrir
 

@@ -168,7 +168,7 @@ function calcular() {
   salvar(st);
   const e = entrada(st);
   const C = consumoTotal(e);
-  if (!(C > 0)) { $("pctEco").innerHTML = `—<small>informe o consumo</small>`; ult = null; return; }
+  if (!(C > 0)) { $("pctEco").innerHTML = `—<small>informe o consumo</small>`; ult = null; $("ecoBatBox").classList.add("esconde"); return; }
   let r, rSem;
   try { r = S.calc(e); rSem = S.calc({ ...e, fatorEcr: 0 }); } catch (err) { $("heroiRot").textContent = err.message; return; }
   ult = { st, e, r, rSem };
@@ -184,39 +184,61 @@ function calcular() {
   if (S.DIST[st.dist].coop) est.push(`${S.DIST[st.dist].nome}: tarifa oficial da ANEEL; ICMS e PIS/Cofins supostos iguais aos da Celesc.`);
   av.classList.toggle("esconde", !est.length); av.textContent = est.join(" ");
 
-  renderHeroi(st, e, r);
-  renderBarras(r);
-  renderCards(st, e, r, rSem);
+  // baterias primeiro: com "Com bateria" marcado, a aba Economia mostra a conta com as baterias
+  renderBaterias();
+  const vb = vistaBateria();
+  ult.vb = vb; ult.rv = vb ? vb.r : r;
+  sincronizarEcoBat();
+  const rv = ult.rv;
+  renderHeroi(st, e, rv, vb);
+  renderBarras(rv);
+  renderCards(st, e, rv, vb ? vb.rSem : rSem);
   renderBandeiras(st, e);
-  renderFluxo(e, r);
-  renderTabela(e, r);
+  renderFluxo(e, rv, vb ? r : null);
+  renderTabela(e, rv);
   ult.curva = [];
-  for (let s = 0; s <= 100; s += 5) { try { const x = S.calc(e.hc ? { ...e, simFP: s / 100, simult: S.partilha(e.postos).FP * s / 100 } : { ...e, simult: s / 100 }); ult.curva.push({ s, v: x.pct }); } catch (err) {} }
+  const comBat = vb ? (x) => ({ ...x, bat: S.energiaBateria(x, vb.bat, vb.q, vb.efic) }) : (x) => x;
+  for (let s = 0; s <= 100; s += 5) { try { const x = S.calc(comBat(e.hc ? { ...e, simFP: s / 100, simult: S.partilha(e.postos).FP * s / 100 } : { ...e, simult: s / 100 })); ult.curva.push({ s, v: x.pct }); } catch (err) {} }
   $("simultSub").textContent = e.hc ? "Percentual de economia conforme a parte do consumo fora de ponta que acontece com o sol gerando, na Tarifa Hora Certa." : "Percentual de economia conforme o consumo simultâneo, com os demais dados iguais.";
   desenharSimult();
   if (e.hc) renderHC();
-  renderBaterias();
   renderRetorno();
   renderCalculo(st);
-  $("bfPct").textContent = pct(r.pct);
-  $("bfConta").textContent = `${brl(r.semSolar)} → ${brl(r.total)}`;
+  renderCfgEfeito();
+  $("bfPct").textContent = pct(rv.pct);
+  $("bfConta").textContent = `${brl(rv.semSolar)} → ${brl(rv.total)}`;
+}
+/* economia com bateria na aba Economia: vale com a bateria carregando com o solar e "Com bateria" marcado */
+function vistaBateria() {
+  if (!bateriaNaConta()) return null;
+  const { bat, efic } = ultBat, q = batQtd, l = ultBat.tb.linhas[q];
+  const eb = { ...ult.e, bat: S.energiaBateria(ult.e, bat, q, efic) };
+  return { q, bat, efic, e: eb, r: l.r, base: ultBat.tb.base, rSem: S.calc({ ...eb, fatorEcr: 0 }) };
+}
+function sincronizarEcoBat() {
+  const pode = !!(ult && modoBat() === "solar" && !ult.st.beneficiaria && batQtd > 0 && ultBat);
+  $("ecoBatBox").classList.toggle("esconde", !pode);
+  if (!pode) return;
+  setRadio("ecoBat", $("batRel").checked ? "com" : "sem");
+  $("ecoBatCom").textContent = `Com ${batQtd} ${batQtd > 1 ? "baterias" : "bateria"}`;
 }
 
 function nomeLinha(l, r) {
   if (l.id === "minimo") return r.kwh.naoCompensado > (r.K || 0) + 1e-6 ? "Energia da rede não compensada (tarifa cheia)" : "Custo de disponibilidade (mínimo)";
   return l.nome;
 }
-function renderHeroi(st, e, r) {
-  $("heroiRot").textContent = `Economia na conta de luz em ${st.ano}` + (e.hc ? " · Tarifa Hora Certa" : "");
+function renderHeroi(st, e, r, vb) {
+  const qb = vb ? `${vb.q} ${vb.q > 1 ? "baterias" : "bateria"}` : "";
+  $("heroiRot").textContent = `Economia na conta de luz em ${st.ano}` + (e.hc ? " · Tarifa Hora Certa" : "") + (vb ? ` · com ${qb}` : "");
   $("kSem").textContent = e.hc ? "Sem solar, na Hora Certa" : "Sem energia solar";
-  $("kCom").textContent = e.hc ? "Com solar, na Hora Certa" : "Com energia solar";
+  $("kCom").textContent = vb ? (e.hc ? "Com solar e bateria, na Hora Certa" : "Com solar e bateria") : e.hc ? "Com solar, na Hora Certa" : "Com energia solar";
   $("pctEco").innerHTML = `${esc(pct(r.pct))}<small>de economia</small>`;
   $("vSem").textContent = brl(r.semSolar) + "/mês";
   $("vCom").textContent = brl(r.total) + "/mês";
   $("vEco").textContent = brl(r.economia) + "/mês";
   $("kEco").textContent = `Economia por mês · ${brl(r.economia * 12)} por ano`;
   const d = S.DIST[st.dist];
-  const pills = [`${d.nome} · ${CLASSE[st.classe]}`, e.grupo === "A" ? `A4 verde · ${num(e.fp + e.p)} kWh` : `${num(e.consumo)} kWh/mês`, st.beneficiaria ? `${num(e.geracao)} kWh de créditos` : `geração ${num(e.geracao)} kWh`, st.beneficiaria ? "unidade beneficiária" : e.hc ? `${num(e.simFP * 100)}% do fora ponta simultâneo` : `${num(e.simult * 100)}% simultâneo`, PERFIL[st.perfil]].concat(e.hc ? ["Tarifa Hora Certa", `ponta ${pct(r.sh.P)} · interm. ${pct(r.sh.I)} · fora ${pct(r.sh.FP)}`] : []).concat(st.bandeira !== "verde" ? ["bandeira " + (S.BANDEIRAS.find((b) => b.id === st.bandeira)?.nome || "").toLowerCase()] : []);
+  const pills = [`${d.nome} · ${CLASSE[st.classe]}`, e.grupo === "A" ? `A4 verde · ${num(e.fp + e.p)} kWh` : `${num(e.consumo)} kWh/mês`, st.beneficiaria ? `${num(e.geracao)} kWh de créditos` : `geração ${num(e.geracao)} kWh`, st.beneficiaria ? "unidade beneficiária" : e.hc ? `${num(e.simFP * 100)}% do fora ponta simultâneo` : `${num(e.simult * 100)}% simultâneo`, PERFIL[st.perfil]].concat(e.hc ? ["Tarifa Hora Certa", `ponta ${pct(r.sh.P)} · interm. ${pct(r.sh.I)} · fora ${pct(r.sh.FP)}`] : []).concat(vb ? [`${qb} WEG`] : []).concat(st.bandeira !== "verde" ? ["bandeira " + (S.BANDEIRAS.find((b) => b.id === st.bandeira)?.nome || "").toLowerCase()] : []);
   $("pilulas").innerHTML = pills.map((t) => `<span class="pil">${esc(t)}</span>`).join("");
 }
 function renderBarras(r) {
@@ -259,11 +281,13 @@ function renderBandeiras(st, e) {
       `<span class="vv"><small class="ml">Com solar</small><span class="num">+ ${esc(brl(b.com))}/mês</span><u class="c" style="width:${Math.max(2, (b.com / max) * 100)}%"></u></span>` +
       `<span class="pr"><small class="ml">Fica no bolso</small>${b.id === "verde" ? "—" : esc(brl(b.sem - b.com)) + "/mês"}</span></div>`).join("");
 }
-function renderFluxo(e, r) {
+function renderFluxo(e, r, base) {
   if (e.hc) return renderFluxoHC(e, r);
   const k = r.kwh, C = consumoTotal(e), comp = k.compensado, cheia = Math.max(0, k.rede - comp);
+  const hora = Math.min(base ? base.kwh.naHora : k.naHora, C), daBat = base ? Math.max(0, C - hora - k.rede) : 0;
   const partes = [
-    { q: Math.min(k.naHora, C), cor: "var(--c-hora)", t: "Usado na hora do sol", d: "não passa pelo medidor" },
+    { q: hora, cor: "var(--c-hora)", t: "Usado na hora do sol", d: "não passa pelo medidor" },
+    { q: daBat, cor: "var(--c-bat)", t: "Da bateria", d: "guardado de dia, usado à noite" },
     { q: comp, cor: "var(--c-fiob)", t: "Da rede, compensado", d: "paga Fio B, ICMS, tributos e ECR" },
     { q: cheia, cor: "var(--c-icms)", t: "Da rede, tarifa cheia", d: r.minimoAplicado && cheia <= (r.K || 0) + 1e-6 ? "custo de disponibilidade" : "a geração não cobre" },
   ].filter((p) => p.q > 0.05);
@@ -444,7 +468,7 @@ function renderBaterias() {
   $("batNota").textContent = `${bat.nome}: ${bat.nota}. Até ${bat.max} unidades nesta simulação.`;
   const arb = modoBat() === "ponta";
   $("arbPainel").classList.toggle("esconde", !arb);
-  $("batRelTxt").textContent = arb ? "Incluir no relatório" : "Incluir no relatório e no retorno";
+  $("batRelTxt").textContent = arb ? "Incluir no relatório" : "Incluir na economia, no retorno e no relatório";
   if (arb) return renderArbitragem(bat, efic);
   $("batTit").textContent = "Baterias para cobrir o consumo da noite";
   $("arbBloco").classList.add("esconde"); $("arbAviso").classList.add("esconde");
@@ -581,7 +605,7 @@ const curtoR = (v) => (v >= 1e6 ? `R$ ${num(v / 1e6, 1)} mi` : v >= 1e3 ? `R$ ${
 function desenharSimult() {
   const s = $("figSimult"), W = s.clientWidth, H = s.clientHeight;
   if (!W || !H || !ult?.curva?.length) return;
-  const pts = ult.curva, cur = Math.round((ult.e.hc ? ult.e.simFP : ult.e.simult) * 100), curV = ult.r.pct;
+  const pts = ult.curva, cur = Math.round((ult.e.hc ? ult.e.simFP : ult.e.simult) * 100), curV = (ult.rv || ult.r).pct;
   const ml = 52, mr = 18, mt = 26, mb = 32;
   const vals = pts.map((p) => p.v).concat(curV);
   const lo = Math.max(0, Math.floor(Math.min(...vals) * 10 - 1) / 10), hi = Math.min(1, Math.ceil(Math.max(...vals) * 10 + 0.5) / 10);
@@ -621,7 +645,7 @@ const roPonta = new ResizeObserver(() => desenharPonta()); roPonta.observe($("fi
 const roArb = new ResizeObserver(() => desenharArb()); roArb.observe($("figArbBox"));
 
 /* ---------------- abas ---------------- */
-const ABAS = ["economia", "horacerta", "baterias", "pagamento", "calculo", "manual"];
+const ABAS = ["economia", "horacerta", "baterias", "pagamento", "calculo", "manual", "config"];
 const abaVisivel = (a) => !$("t-" + a).classList.contains("esconde");
 function abrirAba(id, foco) {
   if (!ABAS.includes(id) || !abaVisivel(id)) id = "economia";
@@ -726,7 +750,7 @@ solta.addEventListener("drop", (ev) => { ev.preventDefault(); solta.classList.re
 let downloads = null;
 use("downloads").then((d) => { downloads = d; });
 function dadosRelatorio() {
-  const { st, e, r } = ult, d = S.DIST[st.dist];
+  const { st, e } = ult, r0 = ult.r, r = ult.rv || ult.r, vb = ult.vb, d = S.DIST[st.dist];
   const cliente = [["Cliente", $("cliente").value || "-"], ["Unidade consumidora", $("uc").value || "-"], ["Endereço", $("endereco").value || "-"], ["Distribuidora", `${d.nome} (${d.uf})`],
     ["Classe", CLASSE[st.classe] + (e.grupo === "A" ? " · Grupo A verde" : st.tensao === "mt" ? " · Grupo A optante pelo B" : ` · ${LIG[e.ligacao]}`)], ["Consultor", $("consultor").value || "-"]];
   const linhasDados = [
@@ -746,8 +770,8 @@ function dadosRelatorio() {
   }
   let bateria = null;
   if (bateriaNaConta()) {
-    const l = ultBat.tb.linhas[batQtd];
-    bateria = [["Baterias", `${batQtd} x ${ultBat.bat.nome}`], ["Economia com baterias", `${pct(l.pct)} (conta de ${brl(l.total)}/mês)`], ["Ganho das baterias", `${brl(l.ganho)}/mês`], ["Energia da noite coberta", `${num(l.kwh)} kWh/mês`]];
+    const l = ultBat.tb.linhas[batQtd], b0 = ultBat.tb.base;
+    bateria = [["Baterias", `${batQtd} x ${ultBat.bat.nome}`], ["Ganho das baterias", `${brl(l.ganho)}/mês`], ["Economia só com solar", `${pct(b0.pct)} (conta de ${brl(b0.total)}/mês)`], ["Economia com solar e baterias", `${pct(l.pct)} (conta de ${brl(l.total)}/mês)`], ["Energia da noite coberta", `${num(l.kwh)} kWh/mês`]];
   }
   if (arbitragemNaConta()) {
     const a = ultArb, en = a.sel.en;
@@ -760,9 +784,9 @@ function dadosRelatorio() {
   if (e.hc) {
     const h = S.horarios(st.dist), dm = ult.dimHC;
     horaCerta = [["Modalidade", "Tarifa Hora Certa (Branca), tarifas ANEEL"], ["Postos nos dias úteis", `ponta ${h.p}; intermediário ${h.i}`],
-      ["Sem solar, convencional", `${brl(r.conv.sem)}/mês`], ["Sem solar, Hora Certa", `${brl(r.semHC)}/mês`],
-      ["Com solar, convencional", `${brl(r.conv.com)}/mês`], ["Com solar, Hora Certa", `${brl(r.total)}/mês`],
-      ["Créditos na ponta", r.fa.P < 0.9999 ? `${num(1 / r.fa.P, 2)} kWh de crédito por kWh consumido` : "1 kWh de crédito por kWh (TE igual nos postos)"],
+      ["Sem solar, convencional", `${brl(r0.conv.sem)}/mês`], ["Sem solar, Hora Certa", `${brl(r0.semHC)}/mês`],
+      [vb ? "Com solar, convencional (sem bateria)" : "Com solar, convencional", `${brl(r0.conv.com)}/mês`], [vb ? "Com solar, Hora Certa (sem bateria)" : "Com solar, Hora Certa", `${brl(r0.total)}/mês`],
+      ["Créditos na ponta", r0.fa.P < 0.9999 ? `${num(1 / r0.fa.P, 2)} kWh de crédito por kWh consumido` : "1 kWh de crédito por kWh (TE igual nos postos)"],
       ...(dm ? [["Geração para zerar a conta", `${num(dm.hc)} kWh/mês na Hora Certa; ${num(dm.conv)} kWh/mês na convencional`]] : []),
       ["Conta sem solar usada na economia", "na Hora Certa, com o mesmo consumo por posto"]];
   }
@@ -781,7 +805,7 @@ function dadosRelatorio() {
   ];
   const bandeiras = (ult.bandeiras || []).filter((b) => b.id !== "verde").map((b) => [b.nome, b.sem, b.com]);
   return { cliente, consultor: $("consultor").value.trim(), data: hoje(), linhasDados, itens, retorno, bateria, horaCerta, premissas, bandeiras,
-    resultado: { pct: r.pct, sem: r.semSolar, com: r.total, ref: `Conta de ${st.ano}${st.perfil === "gd1" ? "" : ", Fio B de " + M.PARCELA_FIO_B[+st.ano] * 100 + "%"}${e.hc ? " · Tarifa Hora Certa" : ""}` } };
+    resultado: { pct: r.pct, sem: r.semSolar, com: r.total, ref: `Conta de ${st.ano}${st.perfil === "gd1" ? "" : ", Fio B de " + M.PARCELA_FIO_B[+st.ano] * 100 + "%"}${e.hc ? " · Tarifa Hora Certa" : ""}${vb ? ` · com ${vb.q} ${vb.q > 1 ? "baterias" : "bateria"}` : ""}` } };
 }
 const msgTopo = (t) => { const el = $("msgTopo"); el.textContent = t; el.classList.toggle("esconde", !t); if (t) setTimeout(() => el.classList.add("esconde"), 6000); };
 $("btnPdf").addEventListener("click", async () => {
@@ -830,17 +854,17 @@ $("btnNovo").addEventListener("click", () => {
 /* ---------------- resumo e apresentação ---------------- */
 function resumo() {
   if (!ult) return "";
-  const { st, e, r } = ult, L = Object.fromEntries(r.linhas.map((l) => [l.id, l]));
+  const { st, e } = ult, r = ult.rv || ult.r, vb = ult.vb, L = Object.fromEntries(r.linhas.map((l) => [l.id, l]));
   const out = ["*Simulação Solturi Energia Solar*"];
   if ($("cliente").value) out.push(`Cliente: ${$("cliente").value}` + ($("uc").value ? ` · UC ${$("uc").value}` : ""));
   out.push(`${S.DIST[st.dist].nome} · ${CLASSE[st.classe]} · consumo ${num(consumoTotal(e))} kWh/mês · ` + (st.beneficiaria ? `unidade beneficiária com ${num(e.geracao)} kWh/mês de créditos` : `geração ${num(e.geracao)} kWh/mês · ${num(e.simult * 100)}% simultâneo`), "");
-  out.push(`*${pct(r.pct)} de economia*`, `Sem energia solar: ${brl(r.semSolar)}/mês`, `Com energia solar (${st.ano}): ${brl(r.total)}/mês`);
-  if (e.hc) out.push(`Tarifa Hora Certa: ${pct(r.sh.P)} na ponta, ${pct(r.sh.I)} no intermediário, ${pct(r.sh.FP)} fora de ponta. Na convencional a conta com solar seria ${brl(r.conv.com)}/mês.`);
+  out.push(`*${pct(r.pct)} de economia${vb ? ` com ${vb.q} x ${vb.bat.nome}` : ""}*`, `Sem energia solar: ${brl(r.semSolar)}/mês`, `Com energia solar${vb ? " e baterias" : ""} (${st.ano}): ${brl(r.total)}/mês`);
+  if (e.hc) out.push(`Tarifa Hora Certa: ${pct(ult.r.sh.P)} na ponta, ${pct(ult.r.sh.I)} no intermediário, ${pct(ult.r.sh.FP)} fora de ponta. Na convencional a conta com solar${vb ? ", sem bateria," : ""} seria ${brl(ult.r.conv.com)}/mês.`);
   for (const id of ["fiob", "icms", "ecr"]) if (L[id]?.valor > 0) out.push(`• ${id === "ecr" ? `ECR (fator ${num(nb("fator", 52.4), 1)}%, prévia ANEEL)` : L[id].nome}: ${brl(L[id].valor)}`);
   out.push(`Economia: ${brl(r.economia)}/mês, ${brl(r.economia * 12)}/ano`);
   const v2 = (ult.bandeiras || []).find((b) => b.id === "vermelha2");
   if (v2) out.push(`Na bandeira vermelha 2: sem solar a conta sobe ${brl(v2.sem)}/mês; com solar, só ${brl(v2.com)}/mês`);
-  if (bateriaNaConta()) { const l = ultBat.tb.linhas[batQtd]; out.push(`Com ${batQtd} x ${ultBat.bat.nome}: ${pct(l.pct)} de economia, conta de ${brl(l.total)}/mês`); }
+  if (bateriaNaConta()) { const l = ultBat.tb.linhas[batQtd], b0 = ultBat.tb.base; out.push(`Só com solar, sem bateria: ${pct(b0.pct)} de economia, conta de ${brl(b0.total)}/mês. As baterias somam ${brl(l.ganho)}/mês.`); }
   if (arbitragemNaConta()) { const a = ultArb; out.push(`Bateria sem geração própria (${a.qtd} x ${a.bat.nome}): carrega fora de ponta e usa na ponta; ganho de ${brl(a.sel.ganho)}/mês` + (a.pb ? `, payback de ${meses(a.pb)}` : "")); }
   if (ult.pay?.pm) out.push(`Payback${ult.pay.fin?.ok ? " financiado" : ""}: ${ult.pay.pm} meses (${meses(ult.pay.pm)})`);
   out.push("", "Simulação sem vínculo com a distribuidora ou com a ANEEL.");
@@ -872,7 +896,7 @@ $("btnApres").addEventListener("click", () => {
   const on = document.body.classList.toggle("apres");
   $("btnApres").setAttribute("aria-pressed", on); $("btnApres").textContent = on ? "Sair da apresentação" : "Modo apresentação";
   $("apresCab").textContent = $("cliente").value ? `Proposta para ${$("cliente").value}` + ($("consultor").value ? ` · ${$("consultor").value}` : "") : "Sua conta de luz com energia solar";
-  if (on && ["calculo", "manual"].some((x) => $("t-" + x).getAttribute("aria-selected") === "true")) abrirAba("economia");
+  if (on && ["calculo", "manual", "config"].some((x) => $("t-" + x).getAttribute("aria-selected") === "true")) abrirAba("economia");
   window.scrollTo({ top: 0, behavior: "smooth" });
   requestAnimationFrame(() => { desenharSimult(); desenharPay(); });
 });
@@ -886,8 +910,11 @@ $("beneficiaria").addEventListener("change", () => { if ($("beneficiaria").check
 $("simultNum").addEventListener("input", () => { $("simult").value = Math.min(100, Math.max(0, nb("simultNum"))); agendar(); });
 $("batModelo").addEventListener("change", () => { const b = S.BATERIAS.find((x) => x.id === $("batModelo").value); $("batUtil").value = b.util; batQtd = Math.min(batQtd, b.max); agendar(); });
 $("batMenos").addEventListener("click", () => { batQtd = Math.max(0, batQtd - 1); agendar(); });
-$("batMais").addEventListener("click", () => { batQtd = Math.min(bateriaAtual().max, batQtd + 1); agendar(); });
-$("batSug").addEventListener("click", () => { const tb = modoBat() === "ponta" ? ultArb?.tb : ultBat?.tb; if (tb?.sugestao) { batQtd = tb.sugestao; agendar(); } });
+// ao escolher a primeira bateria (com o solar), ela já entra na economia, no retorno e no relatório
+const entrouBateria = (antes) => { if (!antes && batQtd > 0 && modoBat() === "solar") $("batRel").checked = true; };
+$("batMais").addEventListener("click", () => { const antes = batQtd; batQtd = Math.min(bateriaAtual().max, batQtd + 1); entrouBateria(antes); agendar(); });
+$("batSug").addEventListener("click", () => { const tb = modoBat() === "ponta" ? ultArb?.tb : ultBat?.tb; if (tb?.sugestao) { const antes = batQtd; batQtd = tb.sugestao; entrouBateria(antes); agendar(); } });
+for (const el of document.querySelectorAll("input[name=ecoBat]")) el.addEventListener("change", () => { $("batRel").checked = radio("ecoBat") === "com"; agendar(); });
 // Tarifa Hora Certa
 $("btnHC").addEventListener("click", () => {
   const liga = !$("hc").checked;
@@ -925,6 +952,47 @@ for (const id of ["form", "formFin"]) { $(id).addEventListener("input", agendar)
 for (const id of ["batUtil", "batEfic", "batRel"]) { $(id).addEventListener("input", agendar); $(id).addEventListener("change", agendar); }
 const ioHeroi = new IntersectionObserver(([en]) => $("barraFixa").classList.toggle("on", !en.isIntersecting && !!ult), { threshold: 0 });
 ioHeroi.observe($("heroi"));
+
+/* ---------------- aba Configuração: reajuste das tarifas no retorno (fica salvo neste navegador) ---------------- */
+const CHAVE_REAJ = "solturi-reajuste-v1";
+const ROT_REAJ = { 2027: "2027", 2028: "2028", depois: "2029 em diante" };
+const pct2 = (v) => num(v * 100, 2) + "%";
+function preencherCfg(rj) {
+  for (const k of S.ANOS_REAJUSTE) { $("cfgIpca" + k).value = +(rj.ipca[k] * 100).toFixed(2); $("cfgReal" + k).value = +(rj.real[k] * 100).toFixed(2); }
+}
+function mostrarCfg() {
+  const rj = S.lerReajuste(), P = S.REAJUSTE_PADRAO;
+  for (const k of S.ANOS_REAJUSTE) $("cfgTot" + k).textContent = pct2((1 + rj.ipca[k]) * (1 + rj.real[k]) - 1);
+  const padrao = S.ANOS_REAJUSTE.every((k) => Math.abs(rj.ipca[k] - P.ipca[k]) < 1e-9 && Math.abs(rj.real[k] - P.real[k]) < 1e-9);
+  $("cfgStatus").textContent = padrao ? `Usando o padrão: IPCA do ${P.fonte} e aumento real de ${pct2(P.real.depois)} ao ano.` : "Percentuais personalizados, salvos neste navegador.";
+  $("cfgPadrao").disabled = padrao;
+  return padrao;
+}
+function aplicarCfg() {
+  const v = (id) => { const x = parseFloat(String($(id).value).replace(",", ".")); return Number.isFinite(x) ? x / 100 : NaN; };
+  const rj = S.definirReajuste({ ipca: Object.fromEntries(S.ANOS_REAJUSTE.map((k) => [k, v("cfgIpca" + k)])), real: Object.fromEntries(S.ANOS_REAJUSTE.map((k) => [k, v("cfgReal" + k)])) });
+  try { if (mostrarCfg()) localStorage.removeItem(CHAVE_REAJ); else localStorage.setItem(CHAVE_REAJ, JSON.stringify(rj)); } catch (e) {}
+  agendar();
+}
+function renderCfgEfeito() {
+  const p = ult?.pay, figs = [];
+  if (p) {
+    figs.push({ k: "Payback à vista", v: p.pb ? `${p.pb} meses` : "—", d: p.pb ? meses(p.pb) : p.invest ? "não se paga em 30 anos" : "informe o valor do kit em Pagamento e retorno", c: "dest" });
+    if (p.fin?.ok) figs.push({ k: "Payback financiado", v: p.pbFin ? `${p.pbFin} meses` : "—", d: p.pbFin ? meses(p.pbFin) : "não se paga em 30 anos" });
+    figs.push({ k: "Economia em 25 anos", v: brl0(p.e25), d: p.comBat ? "com as baterias e os percentuais acima" : "com os percentuais acima" });
+  }
+  if (ultArb?.serie) figs.push({ k: "Payback da bateria sem geração", v: ultArb.pb ? `${ultArb.pb} meses` : "—", d: ultArb.pb ? meses(ultArb.pb) : ultArb.invest ? "não se paga em 25 anos" : "informe o valor do sistema" });
+  $("cfgEfeito").innerHTML = figs.length ? figs.map((f) => `<div class="fg ${f.c || ""}"><div class="k">${esc(f.k)}</div><div class="v num">${esc(f.v)}</div><div class="d">${esc(f.d)}</div></div>`).join("") : '<p class="dica">Preencha a simulação para ver o efeito.</p>';
+}
+$("cfgLinhas").innerHTML = S.ANOS_REAJUSTE.map((k) => `<tr><th scope="row">${ROT_REAJ[k]}</th>` +
+  `<td><div class="unid"><input class="inp num" id="cfgIpca${k}" type="number" inputmode="decimal" step="0.01" min="-20" max="50" aria-label="IPCA projetado, reajuste em ${ROT_REAJ[k]}"><span>%</span></div></td>` +
+  `<td><div class="unid"><input class="inp num" id="cfgReal${k}" type="number" inputmode="decimal" step="0.01" min="-20" max="50" aria-label="Aumento real, reajuste em ${ROT_REAJ[k]}"><span>%</span></div></td>` +
+  `<td class="n num" id="cfgTot${k}"></td></tr>`).join("");
+{ let salvo = null; try { salvo = JSON.parse(localStorage.getItem(CHAVE_REAJ) || "null"); } catch (e) {} preencherCfg(S.definirReajuste(salvo)); mostrarCfg(); }
+$("cfgLinhas").addEventListener("input", aplicarCfg);
+// ao sair do campo, mostra o valor que ficou valendo (campo vazio ou fora da faixa volta ao padrão)
+$("cfgLinhas").addEventListener("change", () => preencherCfg(S.lerReajuste()));
+$("cfgPadrao").addEventListener("click", () => { preencherCfg(S.definirReajuste(null)); aplicarCfg(); });
 
 restaurar();
 abrirAba(location.hash.slice(1) || "economia");

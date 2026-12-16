@@ -450,9 +450,26 @@ function tabelaBaterias(e, bat, efic) {
 
 /* ------------------------------------------------------------------ Payback mês a mês (sistema novo, janeiro de 2027) */
 const IPCA_INICIO = 2027;
-// Reajuste anual das tarifas no retorno: IPCA projetado (Boletim Focus) composto com um adicional real ao ano.
-// Parâmetro interno: não aparece na tela, no modo apresentação nem no relatório.
-const REAJUSTE_ADICIONAL = 0.028;
+// Reajuste anual das tarifas no retorno: (1 + IPCA projetado do ano) x (1 + aumento real do ano), a cada aniversário
+// da tarifa da distribuidora. Padrão: IPCA do Boletim Focus e aumento real de 2,8% ao ano. A aba Configuração
+// muda os valores (ficam salvos no navegador). Não aparece no modo apresentação nem no relatório.
+const ANOS_REAJUSTE = ["2027", "2028", "depois"];
+const REAJUSTE_PADRAO = Object.freeze({
+  fonte: "Boletim Focus de 14/12/2026",
+  ipca: Object.freeze({ 2027: 0.0532, 2028: 0.0402, depois: 0.04 }),
+  real: Object.freeze({ 2027: 0.028, 2028: 0.028, depois: 0.028 }),
+});
+let reajuste = { ipca: { ...REAJUSTE_PADRAO.ipca }, real: { ...REAJUSTE_PADRAO.real } };
+const chaveAnoReajuste = (ano) => (ano <= 2027 ? "2027" : ano === 2028 ? "2028" : "depois");
+/** Reajuste total do ano (fração): (1 + IPCA) x (1 + aumento real) - 1. */
+function reajusteAno(ano) { const k = chaveAnoReajuste(+ano); return (1 + reajuste.ipca[k]) * (1 + reajuste.real[k]) - 1; }
+const lerReajuste = () => ({ ipca: { ...reajuste.ipca }, real: { ...reajuste.real } });
+/** Troca os percentuais (frações). Valor ausente ou fora de -20% a 50% fica com o padrão. */
+function definirReajuste(r) {
+  const limpa = (o, p) => Object.fromEntries(ANOS_REAJUSTE.map((k) => { const v = Number(o?.[k]); return [k, Number.isFinite(v) && v >= -0.2 && v <= 0.5 ? v : p[k]]; }));
+  reajuste = { ipca: limpa(r?.ipca, REAJUSTE_PADRAO.ipca), real: limpa(r?.real, REAJUSTE_PADRAO.real) };
+  return lerReajuste();
+}
 /** Fator acumulado de reajuste no dia 15 do mês (1 enquanto vale a tarifa de hoje). vigFim: "AAAA-MM-DD". */
 function fatorTarifa(vigFim, ano, mes) {
   const dia = `${ano}-${String(mes).padStart(2, "0")}-15`;
@@ -463,7 +480,7 @@ function fatorTarifa(vigFim, ano, mes) {
     const dt = new Date(prox);
     dt.setUTCFullYear(prox.getUTCFullYear() + n);
     if (dt.toISOString().slice(0, 10) > dia) break;
-    f *= (1 + (M.IPCA_FOCUS[dt.getUTCFullYear()] ?? M.IPCA_DEPOIS)) * (1 + REAJUSTE_ADICIONAL);
+    f *= 1 + reajusteAno(dt.getUTCFullYear());
   }
   return f;
 }
@@ -543,5 +560,5 @@ function payback(serie, valor) {
   return null;
 }
 
-global.Simulador = { DISTRIBUIDORAS, DIST, TAR, ICMS, SUBGRUPO, BATERIAS, BANDEIRAS, HC, POSTOS, NOME_POSTO, horarios, tarifaHC, etapaHC, semSolarNaHC, partilha, regraDe, calcB, calcA, calcHC, calc, dimensionarHC, valorPorPosto, comparaBandeiras, energiaBateria, tabelaBaterias, serieMensal, payback, DIAS_UTEIS, arbitragemAplica, kwhPostos, energiaArbitragem, contaArbitragem, tabelaArbitragem, serieArbitragem };
+global.Simulador = { DISTRIBUIDORAS, DIST, TAR, ICMS, SUBGRUPO, BATERIAS, BANDEIRAS, HC, POSTOS, NOME_POSTO, horarios, tarifaHC, etapaHC, semSolarNaHC, partilha, regraDe, calcB, calcA, calcHC, calc, dimensionarHC, valorPorPosto, comparaBandeiras, energiaBateria, tabelaBaterias, serieMensal, payback, ANOS_REAJUSTE, REAJUSTE_PADRAO, reajusteAno, lerReajuste, definirReajuste, DIAS_UTEIS, arbitragemAplica, kwhPostos, energiaArbitragem, contaArbitragem, tabelaArbitragem, serieArbitragem };
 })(typeof window !== "undefined" ? window : globalThis);

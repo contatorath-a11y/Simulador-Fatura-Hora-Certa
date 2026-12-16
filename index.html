@@ -67,7 +67,7 @@ body.apres .versao{display:none}
         <h1>Simulador de economia solar</h1>
         <p id="subtitulo">Conta de luz com e sem energia solar, com Fio B, ICMS e ECR, baterias WEG e financiamento. Santa Catarina e Paraná.</p>
         <p class="hc-faixa esconde" id="hcFaixa">Dimensionando com a Tarifa Hora Certa</p>
-        <p class="versao" id="versao">versão 16/12/2026 10:00 · Tarifa Hora Certa</p>
+        <p class="versao" id="versao">versão 16/12/2026 17:50 · Tarifa Hora Certa</p>
         <p class="apres-cab" id="apresCab"></p>
       </div>
     </div>
@@ -439,10 +439,18 @@ svg text{font-family:Outfit,system-ui,sans-serif;font-size:13.5px;fill:var(--mut
     <button role="tab" id="t-pagamento" aria-selected="false" aria-controls="p-pagamento">Pagamento e retorno</button>
     <button role="tab" id="t-calculo" aria-selected="false" aria-controls="p-calculo" class="tecnico">Como calculamos</button>
     <button role="tab" id="t-manual" aria-selected="false" aria-controls="p-manual" class="tecnico">Manual</button>
+    <button role="tab" id="t-config" aria-selected="false" aria-controls="p-config" class="tecnico">Configuração</button>
   </div>
 
   <div class="aba" role="tabpanel" id="p-economia" aria-labelledby="t-economia">
     <div class="aviso lar esconde" id="avisoClasse"></div>
+    <div class="eco-bat esconde" id="ecoBatBox">
+      <span class="eco-bat-rot" id="ecoBatRot">Mostrar a economia</span>
+      <div class="seg" role="radiogroup" aria-labelledby="ecoBatRot">
+        <label><input type="radio" name="ecoBat" value="sem"><span>Sem bateria</span></label>
+        <label><input type="radio" name="ecoBat" value="com"><span id="ecoBatCom">Com bateria</span></label>
+      </div>
+    </div>
     <div class="heroi" id="heroi">
       <div>
         <p class="rot" id="heroiRot">Economia na conta de luz em 2027</p>
@@ -1135,6 +1143,21 @@ Com solar: quando sobra muita energia de dia e o cliente consome muito à noite 
       <p class="man-cred">Desenvolvido por <b>Lallau Rath Neto</b>, Coordenador de Engenharia.</p>
     </div>
   </div>
+
+  <div class="aba esconde tecnico" role="tabpanel" id="p-config" aria-labelledby="t-config">
+    <div class="painel">
+      <h3 style="margin-bottom:6px">Reajuste das tarifas no retorno</h3>
+      <p class="dica" style="margin-top:0">O payback, a economia em 25 anos e o retorno da bateria sem geração própria reajustam as tarifas a cada aniversário da tarifa da distribuidora: (1 + IPCA) × (1 + aumento real). Ao mudar um percentual, o retorno é recalculado na hora.</p>
+      <div class="scroll"><table class="cfg">
+        <thead><tr><th><span class="lg">Reajuste em</span><span class="sm">Ano</span></th><th><span class="lg">IPCA projetado</span><span class="sm">IPCA (%)</span></th><th><span class="lg">Aumento real</span><span class="sm">Real (%)</span></th><th class="n"><span class="lg">Reajuste total</span><span class="sm">Total</span></th></tr></thead>
+        <tbody id="cfgLinhas"></tbody>
+      </table></div>
+      <div class="cfg-acoes"><button type="button" class="bt2 claro" id="cfgPadrao">Restaurar padrão</button><p class="dica" id="cfgStatus" role="status"></p></div>
+    </div>
+    <h3 class="cfg-sub">Com estes percentuais, na simulação aberta</h3>
+    <div class="figs" id="cfgEfeito"></div>
+    <p class="dica">Os percentuais ficam salvos neste navegador e valem para todas as simulações feitas nele. Esta aba não aparece no modo apresentação, e os percentuais não vão para o relatório em PDF: lá aparece só “reajuste anual projetado das tarifas”.</p>
+  </div>
 </section>
 
 </div>
@@ -1145,6 +1168,18 @@ Com solar: quando sobra muita energia de dia e o cliente consome muito à noite 
 .barra-fixa.on{transform:none}.barra-fixa b{font-size:19px;color:#ffd2a8}
 @media(max-width:960px){.barra-fixa{display:flex}body{padding-bottom:64px}}
 body.apres .entradas,body.apres .tecnico{display:none!important}
+.eco-bat{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:12px}
+.eco-bat-rot{font-weight:600}
+.eco-bat .seg{flex:1;min-width:15em;max-width:28em;grid-template-columns:1fr 1fr}
+.cfg td{vertical-align:middle}
+.cfg .unid{max-width:9.5em}
+.cfg .unid .inp{min-width:5.5em}
+.cfg-acoes{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:12px}
+.cfg-acoes .dica{margin:0}
+.cfg-sub{margin:18px 0 10px}
+.bt2:disabled{opacity:.45;cursor:default}
+.cfg .sm{display:none}
+@media(max-width:560px){.cfg .lg,.cfg .unid span{display:none}.cfg .sm{display:inline}.cfg th,.cfg td{padding:8px 4px}.cfg .unid{gap:4px}.cfg .unid .inp{min-width:0;width:4.8em;padding:8px}.cfg thead th{font-size:12.5px}}
 body.apres .grade{grid-template-columns:minmax(0,1fr)}
 body.apres .apres-cab{display:block}body.apres #subtitulo{display:none}
 </style>
@@ -1185,11 +1220,11 @@ body.apres .apres-cab{display:block}body.apres #subtitulo{display:none}
 </style>
 <div class="barra-fixa" id="barraFixa" aria-hidden="true"><span>Economia <b id="bfPct">0%</b></span><span id="bfConta"></span></div>
 
-<script src="motor.js?v=202612161000"></script>
-<script src="simulador.js?v=202612161000"></script>
-<script src="leitor.js?v=202612161000"></script>
-<script src="img/logo-branca.js?v=202612161000"></script>
-<script src="relatorio.js?v=202612161000"></script>
-<script src="app.js?v=202612161000"></script>
+<script src="motor.js?v=202612161750"></script>
+<script src="simulador.js?v=202612161750"></script>
+<script src="leitor.js?v=202612161750"></script>
+<script src="img/logo-branca.js?v=202612161750"></script>
+<script src="relatorio.js?v=202612161750"></script>
+<script src="app.js?v=202612161750"></script>
 </body>
 </html>
