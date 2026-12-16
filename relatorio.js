@@ -7,9 +7,9 @@ const num = (v, d = 0) => v.toLocaleString("pt-BR", { minimumFractionDigits: d, 
 
 async function logoDataUrl(src) {
   try {
-    const b = await fetch(src).then((r) => r.blob());
+    const b = await fetch(src).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); });
     return await new Promise((ok, err) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = err; fr.readAsDataURL(b); });
-  } catch (e) { return null; }
+  } catch (e) { return global.SOLTURI_LOGO_PNG || null; }
 }
 
 /** d = { cliente, consultor, data, linhasDados, resultado, itens, premissas, retorno?, bateria?, horaCerta? } */

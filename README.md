@@ -21,7 +21,7 @@ Com o botão **Tarifa Hora Certa** desligado, a ferramenta funciona exatamente c
 É uma página estática, sem servidor e sem instalação.
 
 - **GitHub Pages:** em *Settings > Pages*, *Deploy from a branch*, ramo `main`, pasta `/ (root)`.
-- **No computador:** abra `index.html` no navegador (precisa de internet para a fonte e para as bibliotecas de PDF).
+- **No computador:** descompacte o ZIP e abra `index.html` no navegador (precisa de internet para a fonte e para as bibliotecas de PDF). O logo do relatório em PDF vem de `img/logo-branca.js`, que funciona também com a página aberta direto do arquivo.
 
 ## Pastas e arquivos
 
@@ -33,6 +33,7 @@ Com o botão **Tarifa Hora Certa** desligado, a ferramenta funciona exatamente c
 | `motor.js` | Motor de cálculo Celesc/Copel validado (conta convencional) |
 | `leitor.js` | Leitura da fatura em PDF |
 | `relatorio.js` | Relatório em PDF |
+| `img/logo-branca.png`, `img/logo-branca.js` | Logo da Solturi (imagem e cópia embutida para o PDF) |
 | `fonte/tarifas_hora_certa.json` | Tarifas da modalidade Branca das 27 distribuidoras: para B1, B2 e B3, em cada posto (fora de ponta, intermediário, ponta), `[TUSD, TE, TE SCEE, Fio B, TE Energia]` em R$/kWh sem tributos; `TEEc` é a TE Energia da convencional |
 | `testes/hora_certa_plana.js` | Com as tarifas dos três postos iguais à convencional, a conta da Hora Certa tem de bater com o motor validado |
 
